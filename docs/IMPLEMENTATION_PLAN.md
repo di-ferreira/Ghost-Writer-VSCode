@@ -206,6 +206,11 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
   endurecer CSP (`connect-src 'none'; img-src ${cspSource} data:; font-src ${cspSource};`) quando
   a UI precisar carregar recursos.
 
+**Correções de segurança aplicadas (pós-T1.10, verificadas):** `src/application/logging/redact.ts`
+(redação de segredos/paths) + aplicação no `OutputChannelLogger` e `VsCodeErrorHandler`;
+CSP endurecida (`img-src/font-src` sem `https:` amplo, `connect-src 'none'`). Testes:
+`redact.test.ts` + ajuste em `webviewHtml.test.ts`. `typecheck/lint/test(66)/build` ok.
+
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
 `asWebviewUri`) é código de `src/extension` e não cabia nessa permissão. Foi criada a tarefa
