@@ -1,0 +1,145 @@
+{
+  // Story Writer — configuração de projeto do OpenCode (V2).
+  // Fonte de verdade dos IDs de modelo: GET http://127.0.0.1:8080/v1/models
+  // Validado em 2026-12-08 contra llama-swap em 127.0.0.1:8080 e OpenCode v2.4.2.
+  "$schema": "https://opencode.ai/config.json",
+
+  "default_agent": "story-architect",
+
+  "providers": {
+    "llama-swap": {
+      "name": "llama-swap Local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        // Modelos são carregados/descarregados sob demanda pelo llama-swap.
+        // Timeouts generosos: a primeira requisição de um modelo inclui o load do GGUF.
+        "headerTimeout": 600000,
+        "chunkTimeout": 600000
+      },
+      "models": {
+        "ternary-bonsai-2.5-27b-pq2_0-mtp": {
+          "name": "Ternary Bonsai 2.5 27B MTP",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "ternary-bonsai-2.5-27b-pq2_0-mtp-text": {
+          "name": "Ternary Bonsai 2.5 27B MTP (text-only)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "qwen3.5-9b-uncensored-q8": {
+          "name": "Qwen 3.5 9B Uncensored",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 12288,
+            "input": 8192,
+            "output": 4096
+          }
+        },
+        "inkling-2-mini-ud-q2_k_xl": {
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "gemma-4-26b-a4b-it-ud-q2_k_xl": {
+          "name": "Gemma 4 26B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "qwen3.5-4b-claude-opus-q4": {
+          "name": "Qwen 3.5 4B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "qwen3.8-27b-iq2xxs": {
+          "name": "Qwen 3.8 27B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        },
+        "qwen3.8-27b-iq2xxs-text": {
+          "name": "Qwen 3.8 27B Text",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "input": 24576,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+
+  "permissions": [
+    // Padrão conservador para qualquer agente não explicitamente configurado.
+    { "action": "external_directory", "resource": "*", "effect": "deny" }
+  ],
+
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "keep": { "tokens": 2000 },
+    "buffer": "10%"
+  },
+
+  "tool_output": {
+    "max_lines": 800,
+    "max_bytes": 30000
+  }
+}

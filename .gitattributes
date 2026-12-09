@@ -1,0 +1,10 @@
+# Normaliza fim de linha: LF no repositório e no checkout.
+# Evita diffs espúrios entre Windows e outros ambientes.
+* text=auto eol=lf
+
+# Binários explícitos
+*.png binary
+*.jpg binary
+*.gif binary
+*.vsix binary
+*.gguf binary

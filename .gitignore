@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+build/
+*.vsix
+
+# Test / coverage
+coverage/
+.nyc_output/
+probe*.json
+
+# Editor / OS
+.vscode-test/
+.DS_Store
+Thumbs.db
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs
+*.log
+npm-debug.log*

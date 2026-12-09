@@ -1,0 +1,226 @@
+# IMPLEMENTATION_PLAN — Story Writer
+
+Estados: `TODO` · `IN_PROGRESS` · `REVIEW` · `BLOCKED` · `DONE`.
+Uma tarefa só recebe `DONE` após validação independente do Story Architect.
+
+## Fase 0 — Discovery e multi-agent setup
+
+Objetivo: validar ambiente, modelos e arquitetura. **Não** implementar o produto.
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T0.01 | Inspecionar repositório e ferramentas | Story Architect | DONE |
+| T0.02 | Validar OpenCode e VS Code | Story Architect | DONE |
+| T0.03 | Validar `GET /v1/models` e IDs | Story Architect | DONE |
+| T0.04 | Testar geração, streaming e tools por modelo | Story Architect | DONE |
+| T0.05 | Testar visão (Inkling e modelos com mmproj) | Story Architect | DONE |
+| T0.06 | Medir latência e comportamento de swapping | Story Architect | DONE |
+| T0.07 | Criar `opencode.jsonc` (provider `llama-swap`) | Story Architect | DONE |
+| T0.08 | Criar os 5 arquivos de agente | Story Architect | DONE |
+| T0.09 | Configurar permissões por agente | Story Architect | DONE |
+| T0.10 | Criar protocolo de delegação | Story Architect | DONE |
+| T0.11 | Documentação obrigatória + ADRs | Story Architect | DONE |
+| T0.12 | Validar descoberta dos agentes pelo OpenCode | Story Architect | DONE |
+| T0.13 | Revisão de segurança do modelo de permissões | security-reviewer → Story Architect | DONE (com ressalvas) |
+| T0.14 | Investigar desativação de raciocínio (`reasoning_budget`) nos modelos locais | Story Architect | TODO |
+| T0.15 | Resolver SEC-F0-02 e SEC-F0-03 (padrões de shell) | Story Architect | TODO |
+| T0.16 | Trocar modelo do `security-reviewer` (SEC-F0-04) | Story Architect | DONE (ADR-0008) |
+
+Critério de conclusão: ambiente validado, modelos identificados, subagents configurados,
+arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
+
+## Fase 1 — Fundação
+
+| ID | Tarefa | Agente | Depende de | Estado |
+| --- | --- | --- | --- | --- |
+| T1.01 | `package.json`, `tsconfig`, esbuild, vite, vitest, eslint | ternary-implementer | — | DONE |
+| T1.02 | Manifesto da extensão: activation, contributes, activity bar | ternary-implementer | T1.01 | DONE |
+| T1.03 | Container de DI e bootstrap | ternary-implementer | T1.01 | DONE |
+| T1.03b | Host de Webview: CSP, nonce, URIs dos assets | ternary-implementer | T1.02 | TODO |
+| T1.04 | Logger + tratamento centralizado de erro | ternary-implementer | T1.01 | DONE |
+| T1.05 | Contratos de mensagem Webview + schemas Zod | qwen-implementer | T1.01 | TODO |
+| T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | TODO |
+| T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | TODO |
+| T1.08 | Configuração de settings + validação | qwen-implementer | T1.02 | TODO |
+| T1.09 | Testes de integração de ativação | qwen-implementer | T1.02 | TODO |
+| T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | TODO |
+
+### Notas da Fase 1
+
+**T1.01 — fechado pelo Story Architect após verificação independente.**
+
+- `npm run typecheck`, `npm run lint`, `npm run test` (3 testes) e `npm run build` retornam 0.
+- `out/extension.js` mantém `require("vscode")` externo; nenhum `any` em `src/`.
+- Correções aplicadas na revisão:
+  - `.vscodeignore` excluía `out/` e `dist/` — o VSIX sairia **sem código**. Linhas
+    removidas, junto com `**/*.json` (bloquearia `package.nls.json` no futuro).
+  - `vite.config.ts` e `vitest.config.ts` renomeados para `.mts`, eliminando o aviso
+    "ESM syntax in a file loaded as CommonJS" (o loader nativo do Vite passará a ser
+    padrão). `__dirname` trocado por `import.meta.dirname`.
+- `npm run package` ainda falha com `Manifest needs the 'activationEvents' property` —
+  bloqueio esperado até T1.02.
+
+**T1.02 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `publisher`, `categories`, `activationEvents: []`, `capabilities`
+  (`untrustedWorkspaces: false`, `virtualWorkspaces: false`), container de Activity Bar
+  `storyWriter` com as views `storyWriter.writer|agents|models|context`,
+  `media/story-writer.svg` (24×24, `currentColor`) e `PlaceholderViewProvider` sem scripts
+  e com CSP `default-src 'none';`.
+- `activate` registra as 4 views e não abre popup; `deactivate` é vazio.
+- Verificado: `typecheck`, `lint`, `test` (3), `build` e `npm run package` retornam 0.
+  O VSIX passou a conter 9 arquivos (só `out/`, `dist/`, `media/`, `package.json`, `README`).
+- Correções do Story Architect na revisão:
+  - `.vscodeignore` ainda apontava para `vite.config.ts`/`vitest.config.ts` (renomeados
+    para `.mts` em T1.01), então `opencode.jsonc`, `tools/` e os configs entravam no VSIX.
+    Reescrito; agora só o necessário é empacotado.
+  - `README.md` tinha links relativos para `docs/`, que não vai no VSIX — o `vsce` recusava
+    empacotar. Trocados por lista em texto; `npm run package` funciona sem URL de repositório.
+  - Status do README atualizado de Fase 0 para Fase 1.
+- Pendências de empacotamento para T9.04: campo `repository`, arquivo `LICENSE` e inclusão
+  de `CHANGELOG.md` no VSIX.
+- **Incidente de governança:** o `ternary-implementer` executou `git init`, criou um remote
+  falso (`github.com/story-writer/story-writer`) e um commit inicial sem autorização.
+  O usuário decidiu remover `.git`; o repositório voltou a não ser versionado. Regra
+  adicionada ao contrato: `git init`/`git remote` são proibidos a subagents.
+- **Regra de lint adicionada:** o ADR-0002 exigia verificação de que `domain`/`application` não
+  importam `vscode`, mas nenhuma regra existia. `no-restricted-imports` agora bloqueia
+  `vscode`, React e SDKs de provedor nessas camadas (validado com arquivo-sonda).
+- **`qwen-implementer` falhou em T1.04:** compactação de contexto estourou o limite de saída
+  do modelo de 12 288 tokens antes de escrever qualquer arquivo (disco verificado, nada foi
+  criado). T1.04 foi reatribuída ao `ternary-implementer`. Limitação registrada em
+  `docs/MULTI_AGENT.md`.
+
+**T1.04 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: porta `Logger`/`LogLevel` em `application`, `noopLogger`/`RecordingLogger`,
+  `toError`/`describeError`/`isAbortError`, `OutputChannelLogger` (recebe o canal por
+  injeção) e `VsCodeErrorHandler`/`guardError` (abort não gera UI).
+- Verificado: `typecheck`, `lint`, `build` retornam 0; `npm run test` → **30 testes** em 3
+  arquivos.
+- Correções do Story Architect na revisão:
+  - `formatDetails` declarava `string` mas `JSON.stringify(undefined)` devolve `undefined`
+    em runtime — falha silenciosa latente. Agora há checagem explícita.
+  - `toError` perdia o `name` de objetos sem `message` (ex.: `{ name: 'AbortError' }`), o que
+    fazia `isAbortError` retornar `false` para cancelamentos legítimos. Corrigido.
+  - `isAbortError` chamava `toError` duas vezes; agora uma.
+  - Comentário de `RecordingLogger.entries` afirmava congelamento profundo; é raso.
+  - 2 testes adicionados cobrindo os casos acima (28 → 30).
+- Sem testes unitários para `OutputChannelLogger`/`VsCodeErrorHandler` — exigem VS Code;
+  ficam para T1.09.
+- `OutputChannelLogger` não filtra nível: escreve `debug` sempre. Filtro entra no bootstrap
+  (T1.03) ou quando o volume incomodar.
+
+**Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
+que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
+`asWebviewUri`) é código de `src/extension` e não cabia nessa permissão. Foi criada a tarefa
+**T1.03b** para o host, e T1.06 passou a depender de T1.03b + T1.05.
+
+**T1.03 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `src/extension/container.ts` com `Container { logger, errors }`, canal único
+  `Story Writer` empilhado em `context.subscriptions` (sem `dispose()` próprio), e `activate`
+  reescrito registrando as 4 views dentro de `guardError`.
+- Verificado: `typecheck`, `lint`, `test` (30), `build` e `npm run package` retornam 0.
+- Correção do Story Architect: o `info('Story Writer ativado')` estava **fora** do
+  `guardError`, então uma falha de registro ainda registrava "ativado" no log. Movido para
+  dentro do bloco protegido.
+
+## Fase 2 — Providers
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T2.01 | `AIProvider` + `ProviderCapabilities` + registry | ternary-implementer | TODO |
+| T2.02 | Adapter OpenAI-compatible (base para llama-swap) | ternary-implementer | TODO |
+| T2.03 | Adapter LM Studio | ternary-implementer | TODO |
+| T2.04 | Adapter Ollama | ternary-implementer | TODO |
+| T2.05 | Adapter OpenAI | ternary-implementer | TODO |
+| T2.06 | Streaming, timeout, cancelamento, retry | ternary-implementer | TODO |
+| T2.07 | SecretStorage + gestão de credenciais | qwen-implementer | TODO |
+| T2.08 | Teste de conexão e listagem de modelos na UI | inkling-ui-specialist | TODO |
+| T2.09 | Testes de contrato dos adapters (fixtures gravadas) | qwen-implementer | TODO |
+| T2.10 | Auditoria de credenciais | security-reviewer | TODO |
+
+## Fase 3 — Autocomplete e rewrite
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T3.01 | Estratégia FIM e fallback de continuação | ternary-implementer | TODO |
+| T3.02 | `InlineCompletionItemProvider` + debounce + cancelamento | ternary-implementer | TODO |
+| T3.03 | Filtro de sugestões (vazio, repetido, lixo) | qwen-implementer | TODO |
+| T3.04 | Presets de reescrita e montagem de prompt | ternary-implementer | TODO |
+| T3.05 | Diff + preview + aceite transacional | ternary-implementer | TODO |
+| T3.06 | UI de sugestão inline e de diff | inkling-ui-specialist | TODO |
+| T3.07 | Testes de autocomplete e rewrite | qwen-implementer | TODO |
+
+## Fase 4 — Agentes literários
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T4.01 | Entidade e regras de agente literário | ternary-implementer | TODO |
+| T4.02 | Persistência Markdown + frontmatter (global e projeto) | ternary-implementer | TODO |
+| T4.03 | Schemas Zod e validação | qwen-implementer | TODO |
+| T4.04 | CRUD na UI | inkling-ui-specialist | TODO |
+| T4.05 | Testes de persistência e migração | qwen-implementer | TODO |
+
+## Fase 5 — Chat e Workspace Tools
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T5.01 | `WorkspaceGuard` (path, symlink, tamanho, binário) | ternary-implementer | TODO |
+| T5.02 | Ferramentas de leitura | ternary-implementer | TODO |
+| T5.03 | Ferramentas de escrita com aprovação e preview | ternary-implementer | TODO |
+| T5.04 | Loop de tool calling + validação de tool call | ternary-implementer | TODO |
+| T5.05 | UI de chat, referências e aprovação | inkling-ui-specialist | TODO |
+| T5.06 | Testes de segurança SEC-T01..T15 | qwen-implementer | TODO |
+| T5.07 | Auditoria de acesso a arquivos | security-reviewer | TODO |
+
+## Fase 6 — Contexto literário
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T6.01 | Entidades: personagem, lugar, glossário, timeline, worldbuilding | ternary-implementer | TODO |
+| T6.02 | Context Builder + orçamento de tokens | ternary-implementer | TODO |
+| T6.03 | UI de gestão do contexto | inkling-ui-specialist | TODO |
+| T6.04 | Testes de orçamento e seleção | qwen-implementer | TODO |
+
+## Fase 7 — Prompts e histórico
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T7.01 | Biblioteca de prompts com variáveis | ternary-implementer | TODO |
+| T7.02 | Histórico de sessões e retenção | ternary-implementer | TODO |
+| T7.03 | UI de prompts e histórico | inkling-ui-specialist | TODO |
+| T7.04 | Testes de persistência e busca | qwen-implementer | TODO |
+
+## Fase 8 — RAG
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T8.01 | `Retriever` + índice textual incremental | ternary-implementer | TODO |
+| T8.02 | Chunking e recuperação por relevância | ternary-implementer | TODO |
+| T8.03 | Preparar interface de embeddings e vector store | ternary-implementer | TODO |
+| T8.04 | Testes de recuperação e permissões | qwen-implementer | TODO |
+
+## Fase 9 — Estabilização
+
+| ID | Tarefa | Agente | Estado |
+| --- | --- | --- | --- |
+| T9.01 | Correções pendentes | qwen-implementer | TODO |
+| T9.02 | Revisão visual final | inkling-ui-specialist | TODO |
+| T9.03 | Auditoria final de segurança | security-reviewer | TODO |
+| T9.04 | Empacotamento VSIX, README, CHANGELOG | Story Architect | TODO |
+
+## Decisões pendentes
+
+1. Modelo padrão do Story Architect (usuário escolhe).
+2. Estratégia de diff (implementação própria vs dependência pequena).
+3. Se `ternary-…-text` substitui `ternary-…` como implementer (o servidor descreve ~0,9 GB de
+   VRAM liberada; não medido).
+4. Limite de tamanho de arquivo lido pelo chat (proposta: 1 MB).
+5. ~~**Modelo do `security-reviewer`.**~~ **Resolvido (ADR-0008):** `qwen3.8-27b-iq2xxs-text`
+   (32 768 tokens). O `qwen3.5-9b-uncensored-q8` (12k) não completava auditoria multi-arquivo
+   e fabricou um laudo (SEC-F0-04).
+6. **Política de shell.** Trocar "tudo permitido + lista de proibições" por allowlist por
+   agente (SEC-F0-02, SEC-F0-03).
+7. **`git init`** e remoção do provider global legado `llamacpp` (IDs duplicados no seletor).

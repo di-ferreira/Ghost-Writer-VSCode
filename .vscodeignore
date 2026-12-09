@@ -1,0 +1,26 @@
+# Artefatos de build e testes
+**/*.map
+**/*.vsix
+**/.vscode-test/
+coverage/
+
+# Documentação e fontes (não vão para o VSIX; o bundle está em out/ e dist/)
+docs/
+**/*.md
+**/tests/
+**/src/
+
+# Configuração de desenvolvimento
+esbuild.js
+eslint.config.mjs
+vite.config.mts
+vitest.config.mts
+tsconfig.json
+package-lock.json
+**/node_modules/
+
+# Ferramentas e configuração interna do repositório
+tools/
+opencode.jsonc
+.gitignore
+!/.vscodeignore

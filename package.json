@@ -1,0 +1,92 @@
+{
+  "name": "story-writer",
+  "displayName": "Story Writer",
+  "description": "Extensão de escrita literária assistida por IA",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "vscode": "^1.140.0"
+  },
+  "main": "./out/extension.js",
+  "publisher": "story-writer",
+  "categories": ["Other"],
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "O Story Writer lê e grava arquivos do workspace; não opera em modo restrito."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "storyWriter",
+          "title": "Story Writer",
+          "icon": "media/story-writer.svg"
+        }
+      ]
+    },
+    "views": {
+      "storyWriter": [
+        {
+          "id": "storyWriter.writer",
+          "name": "Writer",
+          "type": "webview",
+          "contextualTitle": "Story Writer"
+        },
+        {
+          "id": "storyWriter.agents",
+          "name": "Agents",
+          "type": "webview",
+          "contextualTitle": "Story Writer"
+        },
+        {
+          "id": "storyWriter.models",
+          "name": "Models",
+          "type": "webview",
+          "contextualTitle": "Story Writer"
+        },
+        {
+          "id": "storyWriter.context",
+          "name": "Literary Context",
+          "type": "webview",
+          "contextualTitle": "Story Writer"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/webview/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "node esbuild.js && vite build",
+    "watch": "node esbuild.js --watch && vite build",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/vscode": "1.140.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vscode/test-cli": "0.0.15",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.16.0",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "vite": "8.4.2"
+  }
+}
