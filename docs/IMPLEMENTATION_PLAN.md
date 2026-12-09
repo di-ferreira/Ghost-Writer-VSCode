@@ -39,7 +39,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.03b | Host de Webview: CSP, nonce, URIs dos assets | ternary-implementer | T1.02 | DONE |
 | T1.04 | Logger + tratamento centralizado de erro | ternary-implementer | T1.01 | DONE |
 | T1.05 | Contratos de mensagem Webview + schemas Zod | ternary-implementer | T1.01 | DONE |
-| T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | TODO |
+| T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | DONE |
 | T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | TODO |
 | T1.08 | Configuração de settings + validação | qwen-implementer | T1.02 | TODO |
 | T1.09 | Testes de integração de ativação | qwen-implementer | T1.02 | TODO |
@@ -132,6 +132,22 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 - Correções do Story Architect: mojibake em comentários/strings corrigido; `cspSource`
   hardcoded como `'vscode-resource:'` trocado por `webview.cspSource` (valor correto da API
   do VS Code, evita CSP quebrada em ambientes web/remote).
+
+**T1.06 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue (em `src/webview/`): `vscode.ts` (wrapper tipado de `acquireVsCodeApi`), `store.ts`
+  (Zustand: view/status/erro/schemaVersion), `App.tsx` + 4 views (`Writer/Agents/Models/Context`)
+  com estados loading/ready/erro e estado vazio, `main.tsx` lendo `data-view`, validando com Zod,
+  ouvindo mensagens do host (`parseHostMessage`) e enviando `ready` + `requestState`.
+- `styles.css` refeito com variáveis `--vscode-*` (sem cores fixas), layout responsivo
+  (260–1200px), foco visível, `prefers-reduced-motion` e estilos de erro/loading.
+- Verificado: `typecheck` 0, `lint` 0, `test` **53/53**, `build` 0.
+- Correções do Story Architect: mojibake em strings/comentários de todos os arquivos da webview;
+  variáveis CSS corrigidas para nomes reais do VS Code (`--vscode-descriptionForeground`,
+  `--vscode-focusBorder`, `--vscode-widget-border`/`--vscode-panel-border`).
+- Limitação: validação visual não feita (Inkling é text-only; eu também não avaliei screenshot).
+  Roteiro de inspeção manual: abrir a Activity Bar Story Writer, confirmar as 4 views, tema
+  claro/escuro, largura 260px, foco por teclado, estado de loading→vazio e ausência de cores fixas.
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
