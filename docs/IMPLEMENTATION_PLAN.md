@@ -38,7 +38,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.03 | Container de DI e bootstrap | ternary-implementer | T1.01 | DONE |
 | T1.03b | Host de Webview: CSP, nonce, URIs dos assets | ternary-implementer | T1.02 | TODO |
 | T1.04 | Logger + tratamento centralizado de erro | ternary-implementer | T1.01 | DONE |
-| T1.05 | Contratos de mensagem Webview + schemas Zod | qwen-implementer | T1.01 | TODO |
+| T1.05 | Contratos de mensagem Webview + schemas Zod | ternary-implementer | T1.01 | DONE |
 | T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | TODO |
 | T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | TODO |
 | T1.08 | Configuração de settings + validação | qwen-implementer | T1.02 | TODO |
@@ -110,6 +110,18 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
   ficam para T1.09.
 - `OutputChannelLogger` não filtra nível: escreve `debug` sempre. Filtro entra no bootstrap
   (T1.03) ou quando o volume incomodar.
+
+**T1.05 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `src/application/messages/webviewMessages.ts` (schemas Zod discriminados, tipos
+  inferidos, `parseWebviewMessage`/`parseHostMessage` com `safeParse` e erro legível,
+  `serializeHostMessage` validando antes de serializar) e `tests/unit/webviewMessages.test.ts`
+  (11 casos).
+- Verificado: `typecheck` 0, `lint` 0, `test` **41/41** (4 arquivos).
+- Correção do Story Architect: nomes de `it()` tinham mojibake (acentos corrompidos); strings
+  corrigidas, testes mantidos verdes.
+- **`qwen-implementer` falhou duas vezes em T1.05** por compactação de contexto (12 288) sem
+  escrever arquivos. T1.05 foi reatribuída ao `ternary-implementer` (text-only) e concluiu.
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
