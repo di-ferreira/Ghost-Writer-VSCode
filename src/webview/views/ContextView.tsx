@@ -1,20 +1,40 @@
 import * as React from 'react';
 
+interface ContextSection {
+  id: string;
+  label: string;
+  empty: string;
+}
+
+const SECTIONS: ReadonlyArray<ContextSection> = [
+  { id: 'characters', label: 'Personagens', empty: 'Nenhum personagem cadastrado.' },
+  { id: 'places', label: 'Lugares', empty: 'Nenhum lugar cadastrado.' },
+  { id: 'glossary', label: 'Glossário', empty: 'Nenhum termo no glossário.' },
+  { id: 'timeline', label: 'Linha do tempo', empty: 'Nenhum evento na linha do tempo.' },
+  { id: 'worldbuilding', label: 'Worldbuilding', empty: 'Nenhum dado de worldbuilding.' },
+];
+
 export function ContextView(): React.JSX.Element {
   return (
     <section className="view" aria-labelledby="context-title">
       <h2 id="context-title" className="view-title">
         Context
       </h2>
-      <p className="view-purpose">
-        Personagens, lugares, glossário, linha do tempo e worldbuilding.
-      </p>
-      <div className="empty-state" role="status">
-        <span className="empty-state-title">Nenhum dado ainda.</span>
-        <span className="empty-state-detail">
-          O contexto literário aparecerá aqui assim que o Host carregar o estado.
-        </span>
-      </div>
+      <p className="view-purpose">Personagens, lugares, glossário, linha do tempo e worldbuilding.</p>
+
+      <ul className="context-list">
+        {SECTIONS.map((section) => (
+          <li className="context-item" key={section.id}>
+            <div className="context-item-header">
+              <h3 className="context-item-title">{section.label}</h3>
+              <span className="context-item-count" aria-hidden="true">
+                0
+              </span>
+            </div>
+            <p className="context-item-empty">{section.empty}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

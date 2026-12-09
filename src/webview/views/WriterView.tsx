@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { EmptyState } from '../components/EmptyState';
+
 export function WriterView(): React.JSX.Element {
   return (
     <section className="view" aria-labelledby="writer-title">
@@ -7,11 +9,25 @@ export function WriterView(): React.JSX.Element {
         Writer
       </h2>
       <p className="view-purpose">Conversas e chat com o assistente literário.</p>
-      <div className="empty-state" role="status">
-        <span className="empty-state-title">Nenhum dado ainda.</span>
-        <span className="empty-state-detail">
-          As conversas aparecerão aqui assim que o Host carregar o estado.
-        </span>
+
+      <EmptyState
+        title="Nenhuma conversa ainda."
+        detail="Comece uma conversa para escrever com ajuda da IA."
+      />
+
+      <p className="note">Agente e modelo serão configurados nas próximas etapas.</p>
+
+      <div className="composer">
+        <textarea
+          className="composer-input"
+          placeholder="Escreva uma mensagem..."
+          aria-label="Escreva uma mensagem"
+          disabled
+          rows={2}
+        />
+        <button type="button" className="button composer-button" disabled aria-label="Enviar">
+          Enviar
+        </button>
       </div>
     </section>
   );

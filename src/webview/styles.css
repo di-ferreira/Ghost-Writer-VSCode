@@ -167,3 +167,209 @@ body {
     padding: 12px;
   }
 }
+
+/* ---------- Buttons / composer / notes ---------- */
+
+.button {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: var(--vscode-button-background, transparent);
+  color: var(--vscode-button-foreground, var(--vscode-foreground, inherit));
+  cursor: pointer;
+}
+
+.button:disabled {
+  background-color: var(--vscode-buttonDisabledBackground, var(--vscode-input-background, transparent));
+  color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground, inherit));
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+}
+
+.composer .button {
+  align-self: flex-end;
+}
+
+.composer-input {
+  width: 100%;
+  min-height: 44px;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+  background-color: var(--vscode-input-background, transparent);
+  color: var(--vscode-input-foreground, var(--vscode-foreground, inherit));
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.composer-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ---------- Agents view ---------- */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-header-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.info-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.info-list li {
+  padding-left: 2px;
+  margin-bottom: 4px;
+}
+
+.info-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Models view ---------- */
+
+.models-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.models-block + .models-block {
+  padding-top: 12px;
+  border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+}
+
+.models-block-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.models-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.models-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.models-task {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--vscode-foreground, inherit);
+}
+
+.models-value {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+/* ---------- Context view ---------- */
+
+.context-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.context-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+}
+
+.context-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.context-item-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.context-item-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.context-item-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+/* Narrow-width polish */
+
+@media (max-width: 400px) {
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .composer .button {
+    align-self: stretch;
+  }
+
+  .models-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .context-item-header {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

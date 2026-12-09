@@ -40,7 +40,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.04 | Logger + tratamento centralizado de erro | ternary-implementer | T1.01 | DONE |
 | T1.05 | Contratos de mensagem Webview + schemas Zod | ternary-implementer | T1.01 | DONE |
 | T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | DONE |
-| T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | TODO |
+| T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | DONE |
 | T1.08 | Configuração de settings + validação | qwen-implementer | T1.02 | TODO |
 | T1.09 | Testes de integração de ativação | qwen-implementer | T1.02 | TODO |
 | T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | TODO |
@@ -148,6 +148,18 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 - Limitação: validação visual não feita (Inkling é text-only; eu também não avaliei screenshot).
   Roteiro de inspeção manual: abrir a Activity Bar Story Writer, confirmar as 4 views, tema
   claro/escuro, largura 260px, foco por teclado, estado de loading→vazio e ausência de cores fixas.
+
+**T1.07 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue em `src/webview/`: `components/EmptyState.tsx` e shells reais das 4 views (Writer
+  com conversa vazia + composer desabilitado; Agents com ação "Novo agente" desabilitada e
+  lista informativa; Models com provedores vazios + "Modelo por tarefa" + "Testar conexão"
+  desabilitado; Context com Personagens/Lugares/Glossário/Linha do tempo/Worldbuilding).
+- Verificado: `typecheck` 0, `lint` 0, `test` **53/53**, `build` 0.
+- Correção do Story Architect: mojibake em todos os arquivos novos da webview (acentos/
+  símbolos) reescrito; bundle recompilado. Sem cores fixas/hex no CSS.
+- Observação: o Inkling reportou shell negado e não reexecutou verificação pós-alteração; a
+  verificação foi feita pelo arquiteto.
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
