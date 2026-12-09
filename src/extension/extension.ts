@@ -1,4 +1,4 @@
-import * as vscode from 'vscode';
+﻿import * as vscode from 'vscode';
 
 import type { ViewId } from '../application/messages/webviewMessages';
 import { createContainer } from './container';
@@ -15,10 +15,10 @@ const VIEWS: readonly { readonly id: string; readonly viewId: ViewId; readonly t
 /**
  * Ativa a extensão Story Writer.
  *
- * Cria o container de composição (canal de saída, logger e tratador de
- * erro) e registra as quatro views da Activity Bar (Writer, Agents, Models
- * e Literary Context). Cada view carrega o bundle React compilado por Vite
- * (`dist/webview/`) via host com CSP estrita e nonce.
+ * Cria o container de composição (canal de saída, logger, tratador de erro
+ * e configurações validadas) e registra as quatro views da Activity Bar
+ * (Writer, Agents, Models e Literary Context). Cada view carrega o bundle
+ * React compilado por Vite (`dist/webview/`) via host com CSP estrita e nonce.
  *
  * O registro inteiro é envolvido em `guardError`: falhas de ativação são
  * tratadas centralmente pelo `ErrorHandler` (log + notificação), sem

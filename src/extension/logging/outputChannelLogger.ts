@@ -1,7 +1,14 @@
-import * as vscode from 'vscode';
+﻿import * as vscode from 'vscode';
 
 import { describeError } from '../../application/logging/errors';
 import type { Logger, LogLevel } from '../../application/ports/logger';
+
+const LEVEL_ORDER: Record<LogLevel, number> = {
+  debug: 10,
+  info: 20,
+  warn: 30,
+  error: 40,
+};
 
 /**
  * Formata valores de detalhes em texto para a linha de log.
@@ -32,7 +39,7 @@ export function formatDetails(value: unknown): string {
 }
 
 /**
- * Logger que escreve todos os níveis em um `vscode.OutputChannel`.
+ * Logger que escreve em um `vscode.OutputChannel`.
  *
  * Não cria o canal: o canal é fornecido pelo caller (bootstrap da
  * extensão). Formato de linha:
@@ -43,9 +50,15 @@ export function formatDetails(value: unknown): string {
  */
 export class OutputChannelLogger implements Logger {
   private readonly channel: vscode.OutputChannel;
+  private minLevel: LogLevel;
 
-  constructor(channel: vscode.OutputChannel) {
+  constructor(channel: vscode.OutputChannel, minLevel: LogLevel = 'debug') {
     this.channel = channel;
+    this.minLevel = minLevel;
+  }
+
+  setMinLevel(level: LogLevel): void {
+    this.minLevel = level;
   }
 
   debug(message: string, details?: unknown): void {
@@ -65,6 +78,9 @@ export class OutputChannelLogger implements Logger {
   }
 
   private write(level: LogLevel, message: string, details?: unknown): void {
+    if (LEVEL_ORDER[level] < LEVEL_ORDER[this.minLevel]) {
+      return;
+    }
     const timestamp = new Date().toISOString();
     const line = `[${timestamp}] [${level}] ${message}`;
     this.channel.appendLine(details === undefined ? line : `${line} ${formatDetails(details)}`);

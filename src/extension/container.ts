@@ -1,6 +1,8 @@
-import * as vscode from 'vscode';
+﻿import * as vscode from 'vscode';
 
+import type { StoryWriterSettings } from '../application/config/settings';
 import type { Logger } from '../application/ports/logger';
+import { readSettings } from './config/readSettings';
 import type { ErrorHandler } from './errors/errorHandler';
 import { VsCodeErrorHandler } from './errors/errorHandler';
 import { OutputChannelLogger } from './logging/outputChannelLogger';
@@ -14,6 +16,7 @@ import { OutputChannelLogger } from './logging/outputChannelLogger';
 export interface Container {
   readonly logger: Logger;
   readonly errors: ErrorHandler;
+  readonly settings: StoryWriterSettings;
 }
 
 export function createContainer(context: vscode.ExtensionContext): Container {
@@ -22,10 +25,16 @@ export function createContainer(context: vscode.ExtensionContext): Container {
   // garante que o VS Code o descarte ao desativar a extensão.
   context.subscriptions.push(channel);
 
-  const logger = new OutputChannelLogger(channel);
-  const errors = new VsCodeErrorHandler(logger);
+  const outputLogger = new OutputChannelLogger(channel);
+  const errors = new VsCodeErrorHandler(outputLogger);
+  const settings = readSettings(outputLogger);
+  outputLogger.setMinLevel(settings.logLevel);
 
-  logger.info('Container inicializado');
+  const logger: Logger = outputLogger;
+  logger.info('Container inicializado', {
+    logLevel: settings.logLevel,
+    requestTimeoutMs: settings.requestTimeoutMs,
+  });
 
-  return { logger, errors };
+  return { logger, errors, settings };
 }

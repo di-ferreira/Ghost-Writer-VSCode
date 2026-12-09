@@ -22,7 +22,7 @@ export type SettingsParseResult =
   | { readonly ok: true; readonly value: StoryWriterSettings }
   | { readonly ok: false; readonly error: string; readonly value: StoryWriterSettings };
 
-/** Converte o caminho do issue Zod em texto legível: vazio => "(raiz)", caso contrário pontos. */
+/** Converte o caminho do issue Zod em texto legível: vazio => "(raiz)", caso contrário usa pontos. */
 function formatIssuePath(path: ReadonlyArray<PropertyKey>): string {
   if (path.length === 0) {
     return '(raiz)';
