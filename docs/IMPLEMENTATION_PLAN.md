@@ -43,7 +43,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | DONE |
 | T1.08 | Configuração de settings + validação | ternary-implementer | T1.02 | DONE |
 | T1.09 | Testes de integração de ativação | ternary-implementer | T1.02 | DONE |
-| T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | TODO |
+| T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | DONE (com ressalvas) |
 
 ### Notas da Fase 1
 
@@ -183,6 +183,28 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
   passou a ignorar `.vscode-test/**` (artefato gerado pelo runner, já no `.gitignore`).
 - Limitações: caminho do VS Code hardcoded em `.vscode-test.mjs` (portabilidade local);
   `package.json` teve BOM removido (o `vscode-test` fazia `JSON.parse` bruto e falhava).
+
+**T1.10 — fechado pelo Story Architect (auditoria em 2 passes + verificação independente).**
+
+- Passo 1 (webview/manifesto/empacotamento, auditoria independente do arquiteto): CSP
+  `default-src 'none'` + nonce crypto para script/style, sem `unsafe-*`; `connect-src`
+  ausente (bloqueado por default-src); `localResourceRoots` limitado a `dist/webview`;
+  fallback sem scripts; mensagens validadas com Zod nos dois lados; sem `innerHTML/eval/exec`;
+  `untrustedWorkspaces=false`, `virtualWorkspaces=false`; `.vscodeignore` não vaza `src/docs/tools/.env`.
+- Passo 2 (`security-reviewer`, verificado contra código): **aprovado com ressalvas**.
+  Achados confirmados: `SEC-001 LOW` `errorHandler.ts:37-38` mostra `toError(error).message`
+  na UI e loga erro bruto (risco futuro de vazar token/segredo quando provider entrar; falta
+  redação); `SEC-002 LOW` `outputChannelLogger.ts:27` serializa `stack` no OutputChannel
+  (pode expor caminho absoluto); `SEC-003 INFO` `settings.ts` aceita URL remota (exige
+  confirmação ao integrar provider, conforme SECURITY.md §8).
+- Achados adicionais do arquiteto: `P1-INFO` `img-src/font-src` permitem `https:`/`data:`
+  (superfície de exfiltração se conteúdo não confiável for renderizado no futuro; hoje sem
+  HTML não confiável); `P1-INFO` `main.tsx` não checa `event.origin` (mitigado por Zod +
+  modelo de webview); `.vscode-test.mjs` contém caminho local absoluto (repo-only, fora do VSIX).
+- Decisão: **Fase 1 aprovada com ressalvas**. Bloqueadores para fases seguintes: aplicar
+  redação de segredos/paths no logger+errorHandler antes de integrar providers (SEC-001/002);
+  endurecer CSP (`connect-src 'none'; img-src ${cspSource} data:; font-src ${cspSource};`) quando
+  a UI precisar carregar recursos.
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e
