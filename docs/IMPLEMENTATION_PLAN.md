@@ -233,7 +233,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | T2.01 | `AIProvider` + `ProviderCapabilities` + registry | ternary-implementer | DONE |
 | T2.02 | Adapter OpenAI-compatible (base para llama-swap) | ternary-implementer | DONE |
 | T2.03 | Adapter LM Studio | ternary-implementer | DONE |
-| T2.04 | Adapter Ollama | ternary-implementer | TODO |
+| T2.04 | Adapter Ollama | ternary-implementer | DONE |
 | T2.05 | Adapter OpenAI | ternary-implementer | TODO |
 | T2.06 | Streaming, timeout, cancelamento, retry | ternary-implementer | TODO |
 | T2.07 | SecretStorage + gestão de credenciais | ternary-implementer | TODO |
