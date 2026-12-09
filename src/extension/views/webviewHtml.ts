@@ -37,10 +37,11 @@ export function buildWebviewHtml(options: WebviewHtmlOptions): string {
   const { viewId, cspSource, nonce, assets } = options;
   const csp =
     `default-src 'none'; ` +
-    `img-src ${cspSource} https: data:; ` +
+    `img-src ${cspSource} data:; ` +
     `style-src ${cspSource} 'nonce-${nonce}'; ` +
     `script-src 'nonce-${nonce}'; ` +
-    `font-src ${cspSource} https: data:;`;
+    `font-src ${cspSource} data:; ` +
+    `connect-src 'none';`;
 
   return `<!doctype html><html lang="pt-BR">
 <head>

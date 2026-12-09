@@ -1,6 +1,7 @@
 ﻿import * as vscode from 'vscode';
 
 import { describeError } from '../../application/logging/errors';
+import { redactSensitiveText } from '../../application/logging/redact';
 import type { Logger, LogLevel } from '../../application/ports/logger';
 
 const LEVEL_ORDER: Record<LogLevel, number> = {
@@ -22,9 +23,9 @@ const LEVEL_ORDER: Record<LogLevel, number> = {
 export function formatDetails(value: unknown): string {
   if (value instanceof Error) {
     return JSON.stringify({
-      name: value.name,
-      message: value.message,
-      stack: value.stack,
+      name: redactSensitiveText(value.name),
+      message: redactSensitiveText(value.message),
+      stack: typeof value.stack === 'string' ? redactSensitiveText(value.stack) : value.stack,
     });
   }
 
@@ -32,9 +33,10 @@ export function formatDetails(value: unknown): string {
     const json = JSON.stringify(value);
     // `JSON.stringify` devolve `undefined` para funções, símbolos e `undefined`
     // apesar de o tipo declarado ser `string`.
-    return json === undefined ? String(value) : json;
+    const text = json === undefined ? String(value) : json;
+    return redactSensitiveText(text);
   } catch {
-    return describeError(value);
+    return redactSensitiveText(describeError(value));
   }
 }
 
@@ -82,7 +84,8 @@ export class OutputChannelLogger implements Logger {
       return;
     }
     const timestamp = new Date().toISOString();
-    const line = `[${timestamp}] [${level}] ${message}`;
+    const safeMessage = redactSensitiveText(message);
+    const line = `[${timestamp}] [${level}] ${safeMessage}`;
     this.channel.appendLine(details === undefined ? line : `${line} ${formatDetails(details)}`);
   }
 }

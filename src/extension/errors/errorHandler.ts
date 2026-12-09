@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 import { isAbortError, toError } from '../../application/logging/errors';
+import { redactSensitiveText } from '../../application/logging/redact';
 import type { Logger } from '../../application/ports/logger';
 
 /**
@@ -29,13 +30,15 @@ export class VsCodeErrorHandler implements ErrorHandler {
   }
 
   handle(error: unknown, contextMessage: string): void {
+    const safeContext = redactSensitiveText(contextMessage);
     if (isAbortError(error)) {
-      this.logger.debug(contextMessage, error);
+      this.logger.debug(safeContext, error);
       return;
     }
 
-    this.logger.error(contextMessage, error);
-    void vscode.window.showErrorMessage(`${contextMessage}: ${toError(error).message}`);
+    this.logger.error(safeContext, error);
+    const safeMessage = redactSensitiveText(toError(error).message);
+    void vscode.window.showErrorMessage(`${safeContext}: ${safeMessage}`);
   }
 }
 

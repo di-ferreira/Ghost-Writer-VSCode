@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 
 import { buildWebviewHtml, createNonce, extractAssetPaths } from '../../src/extension/views/webviewHtml';
 
@@ -83,11 +83,11 @@ describe('buildWebviewHtml', () => {
     },
   };
 
-  it('contém o CSP exato com nonce', () => {
+  it('contém o CSP estrito com nonce e connect-src none', () => {
     const html = buildWebviewHtml(options);
 
     expect(html).toContain(
-      "default-src 'none'; img-src vscode-resource: https: data:; style-src vscode-resource: 'nonce-abc123nonce'; script-src 'nonce-abc123nonce'; font-src vscode-resource: https: data:;",
+      "default-src 'none'; img-src vscode-resource: data:; style-src vscode-resource: 'nonce-abc123nonce'; script-src 'nonce-abc123nonce'; font-src vscode-resource: data:; connect-src 'none';",
     );
   });
 
@@ -115,10 +115,12 @@ describe('buildWebviewHtml', () => {
     );
   });
 
-  it('não contém unsafe-inline ou unsafe-eval', () => {
+  it('não contém unsafe-inline, unsafe-eval nem origens https amplas', () => {
     const html = buildWebviewHtml(options);
 
     expect(html).not.toContain('unsafe-inline');
     expect(html).not.toContain('unsafe-eval');
+    expect(html).not.toContain('img-src vscode-resource: https:');
+    expect(html).not.toContain('font-src vscode-resource: https:');
   });
 });
