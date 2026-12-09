@@ -1,4 +1,4 @@
-# Artefatos de build e testes
+﻿# Artefatos de build e testes
 **/*.map
 **/*.vsix
 **/.vscode-test/
@@ -23,4 +23,6 @@ package-lock.json
 tools/
 opencode.jsonc
 .gitignore
+.gitattributes
+.vscode-test.mjs
 !/.vscodeignore
