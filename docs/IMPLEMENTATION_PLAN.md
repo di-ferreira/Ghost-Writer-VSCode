@@ -36,7 +36,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.01 | `package.json`, `tsconfig`, esbuild, vite, vitest, eslint | ternary-implementer | — | DONE |
 | T1.02 | Manifesto da extensão: activation, contributes, activity bar | ternary-implementer | T1.01 | DONE |
 | T1.03 | Container de DI e bootstrap | ternary-implementer | T1.01 | DONE |
-| T1.03b | Host de Webview: CSP, nonce, URIs dos assets | ternary-implementer | T1.02 | TODO |
+| T1.03b | Host de Webview: CSP, nonce, URIs dos assets | ternary-implementer | T1.02 | DONE |
 | T1.04 | Logger + tratamento centralizado de erro | ternary-implementer | T1.01 | DONE |
 | T1.05 | Contratos de mensagem Webview + schemas Zod | ternary-implementer | T1.01 | DONE |
 | T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | TODO |
@@ -122,6 +122,16 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
   corrigidas, testes mantidos verdes.
 - **`qwen-implementer` falhou duas vezes em T1.05** por compactação de contexto (12 288) sem
   escrever arquivos. T1.05 foi reatribuída ao `ternary-implementer` (text-only) e concluiu.
+
+**T1.03b — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `webviewHtml.ts` (puro, sem `vscode`) com `buildWebviewHtml`/`extractAssetPaths`/
+  `createNonce`; `StoryWriterViewProvider` que lê `dist/webview/index.html`, resolve assets
+  com `asWebviewUri` e injeta HTML com CSP estrita + nonce; `PlaceholderViewProvider` removido.
+- Verificado: `typecheck` 0, `lint` 0, `test` **53/53** (5 arquivos), `build` 0.
+- Correções do Story Architect: mojibake em comentários/strings corrigido; `cspSource`
+  hardcoded como `'vscode-resource:'` trocado por `webview.cspSource` (valor correto da API
+  do VS Code, evita CSP quebrada em ambientes web/remote).
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e

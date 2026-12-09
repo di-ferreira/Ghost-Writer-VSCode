@@ -2,13 +2,13 @@ import * as vscode from 'vscode';
 
 import { createContainer } from './container';
 import { guardError } from './errors/errorHandler';
-import { PlaceholderViewProvider } from './views/placeholderViewProvider';
+import { StoryWriterViewProvider } from './views/storyWriterViewProvider';
 
-const VIEWS: readonly { readonly id: string; readonly title: string }[] = [
-  { id: 'storyWriter.writer', title: 'Writer' },
-  { id: 'storyWriter.agents', title: 'Agents' },
-  { id: 'storyWriter.models', title: 'Models' },
-  { id: 'storyWriter.context', title: 'Literary Context' },
+const VIEWS: readonly { readonly id: string; readonly viewId: string; readonly title: string }[] = [
+  { id: 'storyWriter.writer', viewId: 'writer', title: 'Writer' },
+  { id: 'storyWriter.agents', viewId: 'agents', title: 'Agents' },
+  { id: 'storyWriter.models', viewId: 'models', title: 'Models' },
+  { id: 'storyWriter.context', viewId: 'context', title: 'Literary Context' },
 ];
 
 /**
@@ -16,8 +16,8 @@ const VIEWS: readonly { readonly id: string; readonly title: string }[] = [
  *
  * Cria o container de composição (canal de saída, logger e tratador de
  * erro) e registra as quatro views da Activity Bar (Writer, Agents, Models
- * e Literary Context). Cada view ainda exibe apenas um placeholder; a
- * interface real chega na etapa T1.06, junto com o host React.
+ * e Literary Context). Cada view carrega o bundle React compilado por Vite
+ * (`dist/webview/`) via host com CSP estrita e nonce.
  *
  * O registro inteiro é envolvido em `guardError`: falhas de ativação são
  * tratadas centralmente pelo `ErrorHandler` (log + notificação), sem
@@ -27,10 +27,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const container = createContainer(context);
 
   guardError(container.errors, 'Falha ao ativar o Story Writer', () => {
-    for (const { id, title } of VIEWS) {
+    for (const { id, viewId } of VIEWS) {
       const disposable = vscode.window.registerWebviewViewProvider(
         id,
-        new PlaceholderViewProvider(title),
+        new StoryWriterViewProvider(context.extensionUri, viewId, container.logger),
         { webviewOptions: { retainContextWhenHidden: false } },
       );
       context.subscriptions.push(disposable);
