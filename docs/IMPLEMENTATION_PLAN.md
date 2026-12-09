@@ -230,15 +230,15 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T2.01 | `AIProvider` + `ProviderCapabilities` + registry | ternary-implementer | TODO |
-| T2.02 | Adapter OpenAI-compatible (base para llama-swap) | ternary-implementer | TODO |
+| T2.01 | `AIProvider` + `ProviderCapabilities` + registry | ternary-implementer | DONE |
+| T2.02 | Adapter OpenAI-compatible (base para llama-swap) | ternary-implementer | IN_PROGRESS |
 | T2.03 | Adapter LM Studio | ternary-implementer | TODO |
 | T2.04 | Adapter Ollama | ternary-implementer | TODO |
 | T2.05 | Adapter OpenAI | ternary-implementer | TODO |
 | T2.06 | Streaming, timeout, cancelamento, retry | ternary-implementer | TODO |
-| T2.07 | SecretStorage + gestão de credenciais | qwen-implementer | TODO |
+| T2.07 | SecretStorage + gestão de credenciais | ternary-implementer | TODO |
 | T2.08 | Teste de conexão e listagem de modelos na UI | inkling-ui-specialist | TODO |
-| T2.09 | Testes de contrato dos adapters (fixtures gravadas) | qwen-implementer | TODO |
+| T2.09 | Testes de contrato dos adapters (fixtures gravadas) | ternary-implementer | TODO |
 | T2.10 | Auditoria de credenciais | security-reviewer | TODO |
 
 ## Fase 3 — Autocomplete e rewrite
