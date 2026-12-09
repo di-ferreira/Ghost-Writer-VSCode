@@ -51,6 +51,6 @@ export default [
     },
   },
   {
-    ignores: ['out/**', 'dist/**', 'node_modules/**', 'coverage/**'],
+    ignores: ['out/**', 'dist/**', 'node_modules/**', 'coverage/**', '.vscode-test/**'],
   },
 ];

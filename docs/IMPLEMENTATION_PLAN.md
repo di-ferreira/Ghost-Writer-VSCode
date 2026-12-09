@@ -42,7 +42,7 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | DONE |
 | T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | DONE |
 | T1.08 | Configuração de settings + validação | ternary-implementer | T1.02 | DONE |
-| T1.09 | Testes de integração de ativação | ternary-implementer | T1.02 | TODO |
+| T1.09 | Testes de integração de ativação | ternary-implementer | T1.02 | DONE |
 | T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | TODO |
 
 ### Notas da Fase 1
@@ -171,6 +171,18 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 - Correção do Story Architect: mojibake em comentários/descrição de setting e teste; corrigido.
 - Pendente de integração: `extension.ts`/`container` ainda não consomem `readSettings` (tarefa
   de wiring posterior). `readSettings` sem teste de integração (depende de VS Code).
+
+**T1.09 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `.vscode-test.mjs` (config `@vscode/test-cli`), `tests/integration/suite/extension.test.ts`
+  (4 testes: extensão presente, ativa, container `storyWriter`, 4 views) e script
+  `test:integration` no `package.json`.
+- Verificado de fato: `typecheck` 0, `lint` 0, `npm run test` **60/60**, `npm run build` 0,
+  `npm run test:integration` **4 passing (229ms, exit 0)** usando VS Code local 1.142.0.
+- Correções do Story Architect: mojibake nos arquivos de teste/config; `eslint.config.mjs`
+  passou a ignorar `.vscode-test/**` (artefato gerado pelo runner, já no `.gitignore`).
+- Limitações: caminho do VS Code hardcoded em `.vscode-test.mjs` (portabilidade local);
+  `package.json` teve BOM removido (o `vscode-test` fazia `JSON.parse` bruto e falhava).
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e

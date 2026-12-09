@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "story-writer",
   "displayName": "Story Writer",
   "description": "ExtensÃ£o de escrita literÃ¡ria assistida por IA",
@@ -90,6 +90,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/webview/tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:integration": "vscode-test",
     "test:watch": "vitest",
     "build": "node esbuild.js && vite build",
     "watch": "node esbuild.js --watch && vite build",
