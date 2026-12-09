@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
 
+import type { ViewId } from '../application/messages/webviewMessages';
 import { createContainer } from './container';
 import { guardError } from './errors/errorHandler';
 import { StoryWriterViewProvider } from './views/storyWriterViewProvider';
 
-const VIEWS: readonly { readonly id: string; readonly viewId: string; readonly title: string }[] = [
+const VIEWS: readonly { readonly id: string; readonly viewId: ViewId; readonly title: string }[] = [
   { id: 'storyWriter.writer', viewId: 'writer', title: 'Writer' },
   { id: 'storyWriter.agents', viewId: 'agents', title: 'Agents' },
   { id: 'storyWriter.models', viewId: 'models', title: 'Models' },
