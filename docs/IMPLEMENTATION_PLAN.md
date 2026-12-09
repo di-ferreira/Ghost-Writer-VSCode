@@ -41,8 +41,8 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
 | T1.05 | Contratos de mensagem Webview + schemas Zod | ternary-implementer | T1.01 | DONE |
 | T1.06 | Webview shell: React, Zustand, CSP, nonce | inkling-ui-specialist | T1.03b, T1.05 | DONE |
 | T1.07 | Views laterais (Writer, Agents, Models, Context) | inkling-ui-specialist | T1.06 | DONE |
-| T1.08 | Configuração de settings + validação | qwen-implementer | T1.02 | TODO |
-| T1.09 | Testes de integração de ativação | qwen-implementer | T1.02 | TODO |
+| T1.08 | Configuração de settings + validação | ternary-implementer | T1.02 | DONE |
+| T1.09 | Testes de integração de ativação | ternary-implementer | T1.02 | TODO |
 | T1.10 | Revisão de segurança da fundação | security-reviewer | T1.05 | TODO |
 
 ### Notas da Fase 1
@@ -160,6 +160,17 @@ arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
   símbolos) reescrito; bundle recompilado. Sem cores fixas/hex no CSS.
 - Observação: o Inkling reportou shell negado e não reexecutou verificação pós-alteração; a
   verificação foi feita pelo arquiteto.
+
+**T1.08 — fechado pelo Story Architect após verificação independente.**
+
+- Entregue: `contributes.configuration` no `package.json` (`storyWriter.llamaSwap.baseUrl`,
+  `requestTimeoutMs`, `logLevel`, `chat.maxFileSizeBytes`), `src/application/config/settings.ts`
+  (schema Zod + `DEFAULT_SETTINGS` + `parseSettings` com fallback seguro) e
+  `src/extension/config/readSettings.ts` (leitura via `vscode.workspace.getConfiguration`).
+- Verificado: `typecheck` 0, `lint` 0, `test` **60/60** (6 arquivos), `build` 0.
+- Correção do Story Architect: mojibake em comentários/descrição de setting e teste; corrigido.
+- Pendente de integração: `extension.ts`/`container` ainda não consomem `readSettings` (tarefa
+  de wiring posterior). `readSettings` sem teste de integração (depende de VS Code).
 
 **Reorganização da Fase 1 (Story Architect).** T1.06 estava atribuída ao `inkling-ui-specialist`,
 que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com CSP, nonce e

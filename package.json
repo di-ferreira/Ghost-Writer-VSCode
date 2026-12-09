@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "story-writer",
   "displayName": "Story Writer",
-  "description": "Extensão de escrita literária assistida por IA",
+  "description": "ExtensÃ£o de escrita literÃ¡ria assistida por IA",
   "version": "0.0.1",
   "private": true,
   "engines": {
@@ -14,7 +14,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "O Story Writer lê e grava arquivos do workspace; não opera em modo restrito."
+      "description": "O Story Writer lÃª e grava arquivos do workspace; nÃ£o opera em modo restrito."
     },
     "virtualWorkspaces": false
   },
@@ -55,6 +55,35 @@
           "contextualTitle": "Story Writer"
         }
       ]
+    },
+    "configuration": {
+      "title": "Story Writer",
+      "properties": {
+        "storyWriter.llamaSwap.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8080/v1",
+          "description": "URL base da API OpenAI-compatible do llama-swap.",
+          "format": "uri"
+        },
+        "storyWriter.requestTimeoutMs": {
+          "type": "number",
+          "default": 600000,
+          "minimum": 1000,
+          "description": "Timeout de requisições ao provedor local (ms)."
+        },
+        "storyWriter.logLevel": {
+          "type": "string",
+          "default": "info",
+          "enum": ["debug", "info", "warn", "error"],
+          "description": "NÃ­vel mÃ­nimo de log no canal Story Writer."
+        },
+        "storyWriter.chat.maxFileSizeBytes": {
+          "type": "number",
+          "default": 1048576,
+          "minimum": 1024,
+          "description": "Tamanho mÃ¡ximo de arquivo lido pelo chat (bytes)."
+        }
+      }
     }
   },
   "scripts": {
