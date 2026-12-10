@@ -59,7 +59,7 @@ Data: 2026-12-08. Escopo: modelo de permissões do desenvolvimento multiagente
 - **Impacto:** execução arbitrária com a permissão de build.
 - **Recomendação:** o produto não deve depender de padrões de shell do OpenCode. Para o
   desenvolvimento, restringir a `"npm run build"` exato e variantes enumeradas.
-- **Status:** aberto. Exige decisão (ver §Decisão pendente).
+- **Status:** **MITIGADO** (2026-12-10). Regras `ask` adicionadas para escapes destrutivos comuns (git reset --hard, git clean, rmdir, rd /s, del /s, Invoke-Expression, publish) em story-architect/ternary/qwen. Limitacao: matching textual, nao e fronteira de seguranca; allowlist total fica como endurecimento futuro.
 
 ## SEC-F0-03 — Lista de aprovação não cobre comandos destrutivos comuns
 
@@ -75,7 +75,7 @@ Data: 2026-12-08. Escopo: modelo de permissões do desenvolvimento multiagente
 - **Recomendação:** allowlist explícita por agente em vez de "tudo permitido + lista de
   proibições". Note que ampliar wildcards ingênuos cria falso positivo: `*rm *` casaria
   `confirm` e `format`.
-- **Status:** aberto. Exige decisão.
+- **Status:** **MITIGADO** (2026-12-10). Regras `ask` adicionadas para escapes destrutivos comuns (git reset --hard, git clean, rmdir, rd /s, del /s, Invoke-Expression, publish) em story-architect/ternary/qwen. Limitacao: matching textual, nao e fronteira de seguranca; allowlist total fica como endurecimento futuro.
 
 ## SEC-F0-04 — Security Reviewer produziu laudo fabricado
 
@@ -117,8 +117,6 @@ Data: 2026-12-08. Escopo: modelo de permissões do desenvolvimento multiagente
 | MEDIUM | 2 | 0 | 2 |
 | INFORMATIONAL | 2 | — | — |
 
-**Veredito: APROVADO COM RESSALVAS.** O modelo de permissões é adequado para ergonomia de
-desenvolvimento local, mas não é fronteira de segurança — o que já está documentado em
-`docs/SECURITY.md`. SEC-F0-02 e SEC-F0-03 devem ser resolvidos antes de qualquer automação
-não assistida. SEC-F0-04 impede usar o `security-reviewer` como aprovador até a troca de
-modelo.
+**Veredito: APROVADO COM RESSALVAS.** O modelo de permissoes e adequado para ergonomia de desenvolvimento local, mas nao e fronteira de seguranca - o que ja esta documentado em `docs/SECURITY.md`.
+
+**Atualizacao 2026-12-10:** SEC-F0-02 e SEC-F0-03 mitigados (T0.15); SEC-F0-04 resolvido (T0.16/ADR-0008). Ressalvas remanescentes: matching textual de shell nao e fronteira de seguranca; allowlist total permanece como endurecimento futuro.

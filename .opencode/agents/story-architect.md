@@ -35,14 +35,41 @@ permissions:
   - action: shell
     resource: "*"
     effect: allow
+  # SEC-F0-03: defesa em profundidade (não é fronteira de segurança). Pede confirmação
+  # para comandos destrutivos/comuns de escape. Allowlist total seria ideal, mas quebraria
+  # o fluxo do arquiteto; manter broad allow + asks explícitos.
   - action: shell
     resource: "*git push*"
+    effect: ask
+  - action: shell
+    resource: "*git reset --hard*"
+    effect: ask
+  - action: shell
+    resource: "*git clean*"
+    effect: ask
+  - action: shell
+    resource: "*npm publish*"
+    effect: ask
+  - action: shell
+    resource: "*vsce publish*"
     effect: ask
   - action: shell
     resource: "*Remove-Item*"
     effect: ask
   - action: shell
     resource: "*rm -rf*"
+    effect: ask
+  - action: shell
+    resource: "*rmdir*"
+    effect: ask
+  - action: shell
+    resource: "*rd /s*"
+    effect: ask
+  - action: shell
+    resource: "*del /s*"
+    effect: ask
+  - action: shell
+    resource: "*Invoke-Expression*"
     effect: ask
   - action: webfetch
     resource: "*"

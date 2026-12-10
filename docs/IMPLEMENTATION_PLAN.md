@@ -22,12 +22,17 @@ Objetivo: validar ambiente, modelos e arquitetura. **Não** implementar o produt
 | T0.11 | Documentação obrigatória + ADRs | Story Architect | DONE |
 | T0.12 | Validar descoberta dos agentes pelo OpenCode | Story Architect | DONE |
 | T0.13 | Revisão de segurança do modelo de permissões | security-reviewer → Story Architect | DONE (com ressalvas) |
-| T0.14 | Investigar desativação de raciocínio (`reasoning_budget`) nos modelos locais | Story Architect | TODO |
-| T0.15 | Resolver SEC-F0-02 e SEC-F0-03 (padrões de shell) | Story Architect | TODO |
+| T0.14 | Investigar desativação de raciocínio (`reasoning_budget`) nos modelos locais | Story Architect | DONE (investigado; controle por modelo/template) |
+| T0.15 | Resolver SEC-F0-02 e SEC-F0-03 (padrões de shell) | Story Architect | DONE (mitigado) |
 | T0.16 | Trocar modelo do `security-reviewer` (SEC-F0-04) | Story Architect | DONE (ADR-0008) |
 
 Critério de conclusão: ambiente validado, modelos identificados, subagents configurados,
 arquitetura documentada. Aguarda validação do usuário para abrir a Fase 1.
+
+
+Notas de fechamento (2026-12-10):
+- **T0.14**: evidencia da Fase 0 mostrou `reasoning_content` consumindo budget de saida (ex.: Qwen 9B ~600 tokens de reasoning em teste). O controle e dependente do modelo/template (llama.cpp/llama-swap: `chat_template_kwargs`/`reasoning_budget`/`enable_thinking`, conforme template; camada OpenAI-compat pode exigir `extra_body`). Nao ha parametro unico garantido para todos os GGUFs locais. Mitigacao pratica: orcamento de saida suficiente; desabilitar thinking por modelo quando suportado; expor opcao por provider na Fase 2+ se necessario.
+- **T0.15**: SEC-F0-02 mitigado (Inkling: wildcards `npm run build*`/`test*` trocados por comandos exatos `build/test/typecheck/lint`). SEC-F0-03 mitigado com regras `ask` adicionais para escapes destrutivos comuns (`git reset --hard`, `git clean`, `rmdir`, `rd /s`, `del /s`, `Invoke-Expression`, publish) em story-architect/ternary/qwen. Limitacao: matching de shell e textual e nao e fronteira de seguranca (`docs/SECURITY.md`); allowlist total fica como endurecimento futuro.
 
 ## Fase 1 — Fundação
 

@@ -29,14 +29,18 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  # Comandos exatos (sem wildcard final) para evitar encadeamento `&&`/`;` (SEC-F0-02).
   - action: shell
-    resource: "npm run build*"
+    resource: "npm run build"
     effect: allow
   - action: shell
-    resource: "npm run test*"
+    resource: "npm run test"
     effect: allow
   - action: shell
     resource: "npm run typecheck"
+    effect: allow
+  - action: shell
+    resource: "npm run lint"
     effect: allow
   - action: webfetch
     resource: "*"
