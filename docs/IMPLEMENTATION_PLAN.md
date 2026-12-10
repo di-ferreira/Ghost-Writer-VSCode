@@ -250,7 +250,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T3.01 | Estratégia FIM e fallback de continuação | ternary-implementer | TODO |
+| T3.01 | Estratégia FIM e fallback de continuação | ternary-implementer | DONE |
 | T3.02 | `InlineCompletionItemProvider` + debounce + cancelamento | ternary-implementer | TODO |
 | T3.03 | Filtro de sugestões (vazio, repetido, lixo) | qwen-implementer | TODO |
 | T3.04 | Presets de reescrita e montagem de prompt | ternary-implementer | TODO |
