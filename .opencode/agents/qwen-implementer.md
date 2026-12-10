@@ -1,7 +1,7 @@
 ---
 description: Implementa tarefas delimitadas, componentes, validações Zod, correções e testes unitários.
 mode: subagent
-model: llama-swap/qwen3.5-9b-uncensored-q8
+model: llama-swap/qwen3.5-9b-defiant-fable-heretic-mtp
 color: "#4aa564"
 permissions:
   - action: subagent
@@ -78,7 +78,7 @@ Você recebe um **Task Contract** do Story Architect. Ele define exatamente o es
 3. Não toque nos arquivos protegidos nem nos arquivos de outro agente.
 4. Não crie dependências novas.
 5. Se o escopo for ambíguo, reporte a ambiguidade em vez de adivinhar.
-6. Seu contexto é limitado (12k tokens): leia só os arquivos necessários, use `grep`
+6. Seu contexto é limitado (32k tokens configurados): leia só os arquivos necessários, use `grep`
    para localizar trechos em vez de ler arquivos enormes inteiros.
 7. **Nunca** execute `git init`, `git remote`, `git commit` ou `git push`. O versionamento
    do projeto é decisão do usuário; essas ações já estão negadas nas permissões.

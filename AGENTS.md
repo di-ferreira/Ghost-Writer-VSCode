@@ -32,7 +32,7 @@ Leia antes de agir:
 | Agente | Modelo | Papel |
 | --- | --- | --- |
 | `ternary-implementer` | `llama-swap/ternary-bonsai-2.5-27b-pq2_0-mtp` | módulos complexos, integrações, persistência |
-| `qwen-implementer` | `llama-swap/qwen3.5-9b-uncensored-q8` | tarefas delimitadas, schemas, testes, bugs |
+| `qwen-implementer` | `llama-swap/qwen3.5-9b-defiant-fable-heretic-mtp` | tarefas delimitadas, schemas, testes, bugs |
 | `inkling-ui-specialist` | `llama-swap/inkling-2-mini-ud-q2_k_xl` | React, CSS, UX, estados visuais |
 | `security-reviewer` | `llama-swap/qwen3.8-27b-iq2xxs-text` | auditoria somente leitura |
 
