@@ -10,6 +10,7 @@ import type {
   TokenUsage,
 } from '../../domain/providers/types';
 import type { AIProvider } from '../../domain/providers/aiProvider';
+import { retryAsync } from './retry';
 
 /**
  * Configuração do adaptador OpenAI-compatible (base do llama-swap).
@@ -43,6 +44,12 @@ interface RemoteUsage {
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const MAX_ERROR_BODY_CHARS = 200;
+
+/** Opções fixas de retry para operações GET idempotentes (listagem de modelos). */
+const GET_RETRY_OPTIONS = {
+  attempts: 3,
+  delayMs: 100,
+};
 
 function normalizeBaseUrl(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, '');
@@ -229,7 +236,10 @@ export class OpenAiCompatibleProvider implements AIProvider {
   async validateConnection(signal?: AbortSignal): Promise<ConnectionResult> {
     const start = performance.now();
     try {
-      const data = await this.fetchJson('/models', { method: 'GET' }, signal);
+      const data = await retryAsync(
+        () => this.fetchJson('/models', { method: 'GET' }, signal),
+        { ...GET_RETRY_OPTIONS, signal },
+      );
       const models = extractModelList(data);
       return {
         ok: true,
@@ -249,7 +259,10 @@ export class OpenAiCompatibleProvider implements AIProvider {
 
   /** Lista os modelos disponíveis, mapeando para o contrato do domínio. */
   async listModels(signal?: AbortSignal): Promise<ModelInfo[]> {
-    const data = await this.fetchJson('/models', { method: 'GET' }, signal);
+    const data = await retryAsync(
+      () => this.fetchJson('/models', { method: 'GET' }, signal),
+      { ...GET_RETRY_OPTIONS, signal },
+    );
     const models = extractModelList(data);
     return models
       .filter((item): item is RemoteModel =>
