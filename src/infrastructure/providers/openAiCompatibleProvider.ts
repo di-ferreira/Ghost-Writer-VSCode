@@ -10,6 +10,7 @@ import type {
   TokenUsage,
 } from '../../domain/providers/types';
 import type { AIProvider } from '../../domain/providers/aiProvider';
+import { redactSensitiveText } from '../../application/logging/redact';
 import { retryAsync } from './retry';
 
 /**
@@ -99,7 +100,8 @@ async function buildHttpError(response: Response): Promise<Error> {
   } catch {
     body = '';
   }
-  const safeBody = body.slice(0, MAX_ERROR_BODY_CHARS);
+  const redactedBody = redactSensitiveText(body);
+  const safeBody = redactedBody.slice(0, MAX_ERROR_BODY_CHARS);
   return new Error(`HTTP ${response.status} ${response.statusText} ${safeBody}`.trim());
 }
 

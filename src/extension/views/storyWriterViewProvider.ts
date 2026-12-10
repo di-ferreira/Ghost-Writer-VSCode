@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 import type { Logger } from '../../application/ports/logger';
+import { redactSensitiveText } from '../../application/logging/redact';
 import { parseWebviewMessage } from '../../application/messages/webviewMessages';
 import type { HostMessage, ViewId } from '../../application/messages/webviewMessages';
 import { OpenAiCompatibleProvider } from '../../infrastructure/providers/openAiCompatibleProvider';
@@ -106,7 +107,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
           type: 'connectionResult',
           ok: false,
           latencyMs: validation.latencyMs,
-          message: validation.message,
+          message: redactSensitiveText(validation.message),
           models: [],
         });
         return;
@@ -116,7 +117,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
         type: 'connectionResult',
         ok: true,
         latencyMs: validation.latencyMs,
-        message: validation.message,
+        message: redactSensitiveText(validation.message),
         models: models.map((model) => ({
           id: model.ref.modelId,
           displayName: model.displayName,
@@ -130,7 +131,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
         type: 'connectionResult',
         ok: false,
         latencyMs: 0,
-        message,
+        message: redactSensitiveText(message),
         models: [],
       });
     }

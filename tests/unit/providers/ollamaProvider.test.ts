@@ -62,6 +62,22 @@ describe('OllamaProvider', () => {
     expect(result.modelsFound).toBeUndefined();
   });
 
+  it('validateConnection: HTTP 500 com segredo no body redige o body', async () => {
+    const fetchFn = async () =>
+      new Response('{"error":"bad key sk-ABCDEF1234567890","authorization":"Bearer topsecret"}', {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    const provider = makeProvider(fetchFn);
+
+    const result = await provider.validateConnection();
+
+    expect(result.ok).toBe(false);
+    expect(result.message).not.toContain('sk-ABCDEF1234567890');
+    expect(result.message).not.toContain('topsecret');
+    expect(result.message).toContain('[REDACTED]');
+  });
+
   it('listModels: mapeia os nomes dos modelos em ModelInfo', async () => {
     const fetchFn = async () =>
       okJson({
