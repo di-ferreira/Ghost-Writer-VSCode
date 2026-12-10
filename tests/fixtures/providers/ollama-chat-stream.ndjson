@@ -1,0 +1,4 @@
+{"message":{"content":"Olá,"},"done":false}
+{"message":{"thinking":"Pensando na saudação..."},"done":false}
+{"message":{"content":" mundo"},"done":false}
+{"message":{},"done":true,"prompt_eval_count":12,"eval_count":8}

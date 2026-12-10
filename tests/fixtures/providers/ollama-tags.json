@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "name": "llama3.1:8b",
+      "model": "llama3.1:8b",
+      "details": {
+        "family": "llama",
+        "params": 8053253120,
+        "size": 8330651136,
+        "context_size": 131072,
+        "quantization_type": "Q4_K_M"
+      }
+    },
+    {
+      "name": "mistral:7b",
+      "model": "mistral:7b",
+      "details": {
+        "family": "mistral",
+        "params": 6892145024,
+        "size": 7497587200,
+        "context_size": 32768,
+        "quantization_type": "Q4_K_M"
+      }
+    }
+  ]
+}
