@@ -237,7 +237,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | T2.05 | Adapter OpenAI | ternary-implementer | DONE |
 | T2.06 | Streaming, timeout, cancelamento, retry | ternary-implementer | DONE |
 | T2.07 | SecretStorage + gestão de credenciais | ternary-implementer | DONE |
-| T2.08 | Teste de conexão e listagem de modelos na UI | inkling-ui-specialist | IN_PROGRESS |
+| T2.08 | Teste de conexão e listagem de modelos na UI | ternary-implementer | DONE |
 | T2.09 | Testes de contrato dos adapters (fixtures gravadas) | ternary-implementer | TODO |
 | T2.10 | Auditoria de credenciais | security-reviewer | TODO |
 

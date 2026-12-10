@@ -33,6 +33,15 @@ function handleHostMessage(raw: unknown): void {
     useStoryWriterStore.getState().setReady(message.schemaVersion);
   } else if (message.type === 'error') {
     useStoryWriterStore.getState().setError(message.message);
+  } else if (message.type === 'connectionResult') {
+    useStoryWriterStore
+      .getState()
+      .setConnectionResult({
+        ok: message.ok,
+        latencyMs: message.latencyMs,
+        message: message.message,
+        models: message.models,
+      });
   }
 }
 

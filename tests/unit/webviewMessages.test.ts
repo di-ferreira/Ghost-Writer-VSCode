@@ -37,6 +37,21 @@ describe('parseWebviewMessage', () => {
     const result = parseWebviewMessage(null);
     expect(result.ok).toBe(false);
   });
+
+  it('aceita mensagem testConnection', () => {
+    const result = parseWebviewMessage({ type: 'testConnection' });
+    expect(result).toEqual({ ok: true, value: { type: 'testConnection' } });
+  });
+
+  it('aceita testConnection com campos extras (removidos)', () => {
+    const result = parseWebviewMessage({ type: 'testConnection', extra: 'x' });
+    expect(result).toEqual({ ok: true, value: { type: 'testConnection' } });
+  });
+
+  it('rejeita tipo desconhecido', () => {
+    const result = parseWebviewMessage({ type: 'unknownType' });
+    expect(result.ok).toBe(false);
+  });
 });
 
 describe('parseHostMessage', () => {
@@ -59,6 +74,79 @@ describe('parseHostMessage', () => {
     const result = parseHostMessage({ type: 'error', message: 'falhou' });
     expect(result.ok).toBe(true);
   });
+
+  it('aceita connectionResult ok com modelos', () => {
+    const result = parseHostMessage({
+      type: 'connectionResult',
+      ok: true,
+      latencyMs: 120,
+      message: 'Conexão ok (2 modelos)',
+      models: [
+        { id: 'llama-3.1-8b', displayName: 'Llama 3.1 8B', contextLength: 8192 },
+        { id: 'llama-3.1-70b', displayName: 'Llama 3.1 70B', contextLength: null },
+      ],
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        type: 'connectionResult',
+        ok: true,
+        latencyMs: 120,
+        message: 'Conexão ok (2 modelos)',
+        models: [
+          { id: 'llama-3.1-8b', displayName: 'Llama 3.1 8B', contextLength: 8192 },
+          { id: 'llama-3.1-70b', displayName: 'Llama 3.1 70B', contextLength: null },
+        ],
+      },
+    });
+  });
+
+  it('aceita connectionResult erro sem modelos', () => {
+    const result = parseHostMessage({
+      type: 'connectionResult',
+      ok: false,
+      latencyMs: 0,
+      message: 'Falha na conexão: timeout',
+      models: [],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok && result.value.type === 'connectionResult') {
+      expect(result.value.ok).toBe(false);
+      expect(result.value.models).toEqual([]);
+    }
+  });
+
+  it('rejeita connectionResult sem campo ok', () => {
+    const result = parseHostMessage({
+      type: 'connectionResult',
+      latencyMs: 100,
+      message: 'ok',
+      models: [],
+    });
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejeita connectionResult com latencyMs não numérico', () => {
+    const result = parseHostMessage({
+      type: 'connectionResult',
+      ok: true,
+      latencyMs: '100',
+      message: 'ok',
+      models: [],
+    });
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejeita connectionResult com modelo inválido', () => {
+    const result = parseHostMessage({
+      type: 'connectionResult',
+      ok: true,
+      latencyMs: 100,
+      message: 'ok',
+      models: [{ id: 'x', displayName: 'X', contextLength: 'grande' }],
+    });
+    expect(result.ok).toBe(false);
+  });
 });
 
 describe('serializeHostMessage', () => {
@@ -71,5 +159,17 @@ describe('serializeHostMessage', () => {
   it('lança para mensagem inválida', () => {
     const invalid = { type: 'error', message: '' } as unknown as HostMessage;
     expect(() => serializeHostMessage(invalid)).toThrow();
+  });
+
+  it('serializa connectionResult como JSON idêntico', () => {
+    const message = {
+      type: 'connectionResult',
+      ok: true,
+      latencyMs: 42,
+      message: 'Conexão ok (1 modelos)',
+      models: [{ id: 'm1', displayName: 'M1', contextLength: null }],
+    } satisfies HostMessage;
+    const json = serializeHostMessage(message);
+    expect(JSON.parse(json)).toEqual(message);
   });
 });

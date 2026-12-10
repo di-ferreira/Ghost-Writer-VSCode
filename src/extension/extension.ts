@@ -31,7 +31,12 @@ export function activate(context: vscode.ExtensionContext): void {
     for (const { id, viewId } of VIEWS) {
       const disposable = vscode.window.registerWebviewViewProvider(
         id,
-        new StoryWriterViewProvider(context.extensionUri, viewId, container.logger),
+        new StoryWriterViewProvider(
+          context.extensionUri,
+          viewId,
+          container.logger,
+          container.settings.llamaSwapBaseUrl,
+        ),
         { webviewOptions: { retainContextWhenHidden: false } },
       );
       context.subscriptions.push(disposable);

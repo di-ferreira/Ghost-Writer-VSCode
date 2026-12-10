@@ -7,8 +7,16 @@ export type ViewId = z.infer<typeof viewIdSchema>;
 export const webviewMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ready') }),
   z.object({ type: z.literal('requestState'), view: viewIdSchema }),
+  z.object({ type: z.literal('testConnection') }),
 ]);
 export type WebviewMessage = z.infer<typeof webviewMessageSchema>;
+
+export const connectionModelSchema = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  contextLength: z.union([z.number(), z.literal(null)]),
+});
+export type ConnectionModel = z.infer<typeof connectionModelSchema>;
 
 export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({
@@ -17,6 +25,13 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
     schemaVersion: z.number().int().positive(),
   }),
   z.object({ type: z.literal('error'), message: z.string().min(1) }),
+  z.object({
+    type: z.literal('connectionResult'),
+    ok: z.boolean(),
+    latencyMs: z.number(),
+    message: z.string(),
+    models: z.array(connectionModelSchema),
+  }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 

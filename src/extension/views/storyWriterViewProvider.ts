@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { Logger } from '../../application/ports/logger';
 import { parseWebviewMessage } from '../../application/messages/webviewMessages';
 import type { HostMessage, ViewId } from '../../application/messages/webviewMessages';
+import { OpenAiCompatibleProvider } from '../../infrastructure/providers/openAiCompatibleProvider';
 import { buildWebviewHtml, createNonce, extractAssetPaths } from './webviewHtml';
 
 /**
@@ -37,6 +38,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
     private readonly extensionUri: vscode.Uri,
     private readonly viewId: ViewId,
     private readonly logger: Logger,
+    private readonly baseUrl: string,
   ) {}
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
@@ -77,8 +79,61 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
           schemaVersion: 1,
         };
         void webviewView.webview.postMessage(state);
+      } else if (message.type === 'testConnection') {
+        void this.testConnection(webviewView);
       }
     });
+  }
+
+  /**
+   * Testa a conexão com o provedor llama-swap (OpenAI-compatible) usando a
+   * `baseUrl` das configurações. Envia o resultado via `connectionResult`,
+   * sem expor segredos: a mensagem de erro é a do erro e a lista de modelos
+   * contém apenas `id`, `displayName` e `contextLength`.
+   */
+  private async testConnection(webviewView: vscode.WebviewView): Promise<void> {
+    const provider = new OpenAiCompatibleProvider({
+      id: 'llama-swap',
+      name: 'llama-swap',
+      baseUrl: this.baseUrl,
+      timeoutMs: 10000,
+      fetchFn: undefined,
+    });
+    try {
+      const validation = await provider.validateConnection();
+      if (!validation.ok) {
+        void webviewView.webview.postMessage({
+          type: 'connectionResult',
+          ok: false,
+          latencyMs: validation.latencyMs,
+          message: validation.message,
+          models: [],
+        });
+        return;
+      }
+      const models = await provider.listModels();
+      void webviewView.webview.postMessage({
+        type: 'connectionResult',
+        ok: true,
+        latencyMs: validation.latencyMs,
+        message: validation.message,
+        models: models.map((model) => ({
+          id: model.ref.modelId,
+          displayName: model.displayName,
+          contextLength: model.contextLength,
+        })),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      this.logger.error('Falha ao testar conexão do provedor llama-swap', error);
+      void webviewView.webview.postMessage({
+        type: 'connectionResult',
+        ok: false,
+        latencyMs: 0,
+        message,
+        models: [],
+      });
+    }
   }
 
   private render(webviewView: vscode.WebviewView): void {

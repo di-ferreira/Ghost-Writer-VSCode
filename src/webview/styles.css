@@ -373,3 +373,27 @@ body {
     gap: 2px;
   }
 }
+
+/* ---------- Connection status ---------- */
+
+.connection-status {
+  margin: 8px 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.connection-status-idle {
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.connection-status-loading {
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.connection-status-ok {
+  color: var(--vscode-successForeground, inherit);
+}
+
+.connection-status-error {
+  color: var(--vscode-errorForeground, inherit);
+}
