@@ -15,3 +15,10 @@ export {
 
 export type { CompletionContext } from './contextWindow';
 export { extractCompletionContext } from './contextWindow';
+
+export {
+  normalizeForComparison,
+  sanitizeSuggestion,
+  isLowQualitySuggestion,
+  filterSuggestion,
+} from './suggestionFilter';
