@@ -3,6 +3,7 @@
 import type { ViewId } from '../application/messages/webviewMessages';
 import { createContainer } from './container';
 import { guardError } from './errors/errorHandler';
+import { StoryInlineCompletionProvider } from './completion/storyInlineCompletionProvider';
 import { StoryWriterViewProvider } from './views/storyWriterViewProvider';
 
 const VIEWS: readonly { readonly id: string; readonly viewId: ViewId; readonly title: string }[] = [
@@ -14,15 +15,6 @@ const VIEWS: readonly { readonly id: string; readonly viewId: ViewId; readonly t
 
 /**
  * Ativa a extensão Story Writer.
- *
- * Cria o container de composição (canal de saída, logger, tratador de erro
- * e configurações validadas) e registra as quatro views da Activity Bar
- * (Writer, Agents, Models e Literary Context). Cada view carrega o bundle
- * React compilado por Vite (`dist/webview/`) via host com CSP estrita e nonce.
- *
- * O registro inteiro é envolvido em `guardError`: falhas de ativação são
- * tratadas centralmente pelo `ErrorHandler` (log + notificação), sem
- * exceções propagadas para o VS Code.
  */
 export function activate(context: vscode.ExtensionContext): void {
   const container = createContainer(context);
@@ -41,17 +33,26 @@ export function activate(context: vscode.ExtensionContext): void {
       );
       context.subscriptions.push(disposable);
     }
-    // Dentro do bloco protegido: se o registro falhar, não registramos
-    // "ativado" no log.
+
+    const completionProvider = vscode.languages.registerInlineCompletionItemProvider(
+      [
+        { language: 'markdown' },
+        { language: 'plaintext' },
+      ],
+      new StoryInlineCompletionProvider({
+        logger: container.logger,
+        baseUrl: container.settings.llamaSwapBaseUrl,
+        timeoutMs: container.settings.requestTimeoutMs,
+      }),
+    );
+    context.subscriptions.push(completionProvider);
+
     container.logger.info('Story Writer ativado');
   });
 }
 
 /**
  * Desativa a extensão Story Writer.
- *
- * Os disposables registrados na ativação são descartados automaticamente
- * pelo VS Code.
  */
 export function deactivate(): void {
   // Nada a fazer: os disposables da ativação são liberados pelo VS Code.

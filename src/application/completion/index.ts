@@ -1,4 +1,4 @@
-export type {
+﻿export type {
   InlineCompletionInput,
   InlineCompletionPlan,
   FimPlan,
@@ -12,3 +12,6 @@ export {
   buildContinuationChatRequest,
   planInlineCompletion,
 } from './completionStrategy';
+
+export type { CompletionContext } from './contextWindow';
+export { extractCompletionContext } from './contextWindow';
