@@ -255,7 +255,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | T3.03 | Filtro de sugestões (vazio, repetido, lixo) | qwen-implementer | DONE |
 | T3.04 | Presets de reescrita e montagem de prompt | ternary-implementer | DONE |
 | T3.05 | Diff + preview + aceite transacional | ternary-implementer | DONE |
-| T3.06 | UI de sugestão inline e de diff | inkling-ui-specialist | IN_PROGRESS |
+| T3.06 | UI de sugestão inline e de diff | inkling-ui-specialist | DONE (fallback mínimo) |
 | T3.07 | Testes de autocomplete e rewrite | qwen-implementer | DONE |
 
 ## Fase 4 — Agentes literários

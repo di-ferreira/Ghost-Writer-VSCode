@@ -557,3 +557,11 @@ body {
 .connection-status-error {
   color: var(--vscode-errorForeground, inherit);
 }
+
+/* Rewrite diff (T3.06) */
+.card { border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border)); border-radius: 6px; padding: 10px; background: var(--vscode-editor-background); }
+.muted { color: var(--vscode-descriptionForeground); margin: 0 0 8px; }
+.chip { font-size: 11px; color: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-panel-border); border-radius: 999px; padding: 2px 8px; }
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.diff-block { margin: 4px 0 0; padding: 8px; min-height: 64px; white-space: pre-wrap; border: 1px solid var(--vscode-input-border, var(--vscode-panel-border)); background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background)); color: var(--vscode-editor-foreground); font-family: var(--vscode-editor-font-family, monospace); font-size: 12px; }
+@media (max-width: 400px) { .diff-grid { grid-template-columns: 1fr; } }
