@@ -273,7 +273,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
 | T5.01 | `WorkspaceGuard` (path, symlink, tamanho, binário) | ternary-implementer | DONE |
-| T5.02 | Ferramentas de leitura | ternary-implementer | TODO |
+| T5.02 | Ferramentas de leitura | ternary-implementer | DONE (núcleo FS) |
 | T5.03 | Ferramentas de escrita com aprovação e preview | ternary-implementer | TODO |
 | T5.04 | Loop de tool calling + validação de tool call | ternary-implementer | TODO |
 | T5.05 | UI de chat, referências e aprovação | inkling-ui-specialist | TODO |
