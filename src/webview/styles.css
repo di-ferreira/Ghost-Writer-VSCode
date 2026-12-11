@@ -259,6 +259,151 @@ body {
   margin-bottom: 0;
 }
 
+.agents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agents-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+}
+
+.agents-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agents-item-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.agents-scope {
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.agents-item-description {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--vscode-descriptionForeground, inherit);
+  overflow-wrap: anywhere;
+}
+
+.agents-item-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.agents-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+}
+
+.agents-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agents-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vscode-foreground, inherit);
+}
+
+.agents-input {
+  width: 100%;
+  min-height: 36px;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, transparent));
+  border-radius: 6px;
+  background-color: var(--vscode-input-background, transparent);
+  color: var(--vscode-input-foreground, var(--vscode-foreground, inherit));
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.agents-input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-button-background, transparent));
+  outline-offset: -1px;
+  border-color: var(--vscode-focusBorder, var(--vscode-input-border, transparent));
+}
+
+.agents-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.agents-input[aria-invalid='true'] {
+  border-color: var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground, transparent));
+}
+
+.agents-field-error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--vscode-inputValidation-errorForeground, var(--vscode-errorForeground, inherit));
+}
+
+.agents-scope-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.agents-scope-legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vscode-foreground, inherit);
+  padding: 0;
+}
+
+.agents-scope-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.agents-scope-option input {
+  margin: 0;
+  accent-color: var(--vscode-focusBorder, var(--vscode-button-background, transparent));
+}
+
+.agents-form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 /* ---------- Models view ---------- */
 
 .models-block {
@@ -371,6 +516,21 @@ body {
   .context-item-header {
     flex-direction: column;
     gap: 2px;
+  }
+
+  .agents-item-header {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .agents-item-actions,
+  .agents-form-actions {
+    flex-direction: column;
+  }
+
+  .agents-item-actions .button,
+  .agents-form-actions .button {
+    align-self: stretch;
   }
 }
 

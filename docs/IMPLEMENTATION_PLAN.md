@@ -265,7 +265,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | T4.01 | Entidade e regras de agente literário | ternary-implementer | DONE |
 | T4.02 | Persistência Markdown + frontmatter (global e projeto) | ternary-implementer | DONE |
 | T4.03 | Schemas Zod e validação | qwen-implementer | DONE |
-| T4.04 | CRUD na UI | inkling-ui-specialist | TODO |
+| T4.04 | CRUD na UI | inkling-ui-specialist | DONE |
 | T4.05 | Testes de persistência e migração | qwen-implementer | DONE |
 
 ## Fase 5 — Chat e Workspace Tools
