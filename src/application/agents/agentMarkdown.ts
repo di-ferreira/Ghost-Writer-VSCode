@@ -1,4 +1,5 @@
 ﻿import type { LiteraryAgent } from '../../domain/agents/literaryAgent';
+import { parseLiteraryAgent } from './agentSchema';
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
@@ -32,28 +33,9 @@ export function parseAgentMarkdown(content: string): LiteraryAgent {
   if (!meta || typeof meta !== 'object') {
     throw new Error('Arquivo de agente inválido: frontmatter deve ser objeto.');
   }
-  const m = meta as Record<string, unknown>;
-  const id = typeof m.id === 'string' ? m.id : '';
-  const name = typeof m.name === 'string' ? m.name : '';
-  const description = typeof m.description === 'string' ? m.description : '';
-  const scope = m.scope === 'project' || m.scope === 'global' ? m.scope : null;
-  const instructions = body;
-  const createdAt = typeof m.createdAt === 'string' ? m.createdAt : '';
-  const updatedAt = typeof m.updatedAt === 'string' ? m.updatedAt : '';
-  const enabledTools = Array.isArray(m.enabledTools) ? m.enabledTools.filter((v): v is string => typeof v === 'string') : [];
-  const modelRef = parseModelRef(m.modelRef);
-
-  if (!id || !name || !scope || !instructions || !createdAt || !updatedAt) {
-    throw new Error('Arquivo de agente inválido: campos obrigatórios ausentes.');
+  const m: Record<string, unknown> = { ...(meta as Record<string, unknown>), instructions: body };
+  if (m['modelRef'] === null) {
+    delete m['modelRef'];
   }
-  return { id, name, description, instructions, scope, modelRef, enabledTools, createdAt, updatedAt };
-}
-
-function parseModelRef(value: unknown): { providerId: string; modelId: string } | undefined {
-  if (!value || typeof value !== 'object') return undefined;
-  const r = value as Record<string, unknown>;
-  if (typeof r.providerId === 'string' && typeof r.modelId === 'string') {
-    return { providerId: r.providerId, modelId: r.modelId };
-  }
-  return undefined;
+  return parseLiteraryAgent(m);
 }
