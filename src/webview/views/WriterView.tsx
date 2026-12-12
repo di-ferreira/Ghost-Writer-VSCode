@@ -3,10 +3,12 @@ import { EmptyState } from '../components/EmptyState';
 import { useStoryWriterStore } from '../store';
 
 type RewriteState = 'empty' | 'loading' | 'preview' | 'error';
+type ApprovalState = 'none' | 'pending' | 'approved' | 'rejected';
 
 export function WriterView() {
   const view = useStoryWriterStore((state) => state.view);
   const [rewriteState] = useState<RewriteState>('empty');
+  const [approval, setApproval] = useState<ApprovalState>('none');
 
   return (
     <section className="view" aria-labelledby="view-title">
@@ -36,6 +38,19 @@ export function WriterView() {
             <button type="button" className="button button-primary" disabled>Enviar</button>
             <button type="button" className="button" disabled>Usar seleção</button>
           </div>
+        </div>
+      </div>
+
+      <div className="section-header" style={{ marginTop: 12 }}>
+        <p className="section-title">Aprovação de ação</p>
+        <span className="chip">{approval}</span>
+      </div>
+      <div className="card" aria-label="Aprovação de ação do workspace">
+        <p className="muted">Ações de escrita exigem aprovação explícita. O preview/diff aparece aqui antes de aplicar.</p>
+        <pre className="diff-block" aria-label="Preview da ação">(nenhuma ação pendente)</pre>
+        <div className="composer-actions">
+          <button type="button" className="button button-primary" disabled={approval !== 'pending'} onClick={() => setApproval('approved')} aria-label="Aprovar ação">Aprovar</button>
+          <button type="button" className="button" disabled={approval !== 'pending'} onClick={() => setApproval('rejected')} aria-label="Rejeitar ação">Rejeitar</button>
         </div>
       </div>
 
