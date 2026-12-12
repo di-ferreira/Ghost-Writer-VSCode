@@ -1,26 +1,14 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
-Versionamento semântico.
+## 0.0.1 (unreleased)
 
-## [Unreleased]
+- Fase 0-2: fundação da extensão, providers (llama-swap/LM Studio/Ollama/OpenAI), contratos webview, segurança base.
+- Fase 3: estratégia de autocomplete (FIM/fallback), provider inline com debounce/cancelamento, presets de reescrita, diff/proposta transacional, testes.
+- Fase 4: modelo de agente literário, persistência Markdown+frontmatter JSON, schema Zod, CRUD UI local.
+- Fase 5: WorkspaceGuard, read/write tools com aprovação/conflito, validação/loop de tool-calls, UI mínima de aprovação, auditoria.
+- Fase 6: entidades de contexto literário e context builder com orçamento.
+- Fase 7: templates de prompt e sessões com retenção.
+- Fase 8: chunking/retriever textual mínimo e interface de vector store.
+- Fase 9: estabilização mínima; ver testes/build/integração VS Code.
 
-### Adicionado — Fase 0 (Discovery)
-
-- Documentação de produto, arquitetura, provedores, segurança, plano de implementação e
-  protocolo multiagente.
-- ADRs 0001–0006.
-- Configuração do provider `llama-swap` em `opencode.jsonc` (schema OpenCode V2).
-- Cinco agentes de desenvolvimento em `.opencode/agents/` com permissões individuais.
-- Validação do endpoint llama-swap: 8 modelos identificados, streaming e tool calling
-  testados, visão verificada por modelo.
-- Relatório de Discovery com dados medidos (`docs/DISCOVERY.md`) e ferramenta reproduzível
-  (`tools/probe-llama-swap.mjs`).
-- Auditoria de segurança da Fase 0 (`docs/SECURITY_AUDIT_FASE0.md`).
-- Endurecimento: subagents não podem editar `.opencode/**`, `opencode.jsonc` nem `AGENTS.md`.
-
-### Notas
-
-- Nenhum código de produto foi escrito nesta fase.
-- O `security-reviewer` falhou duas vezes (estouro de contexto e laudo fabricado); a auditoria
-  foi executada pelo Story Architect. Ver SEC-F0-04.
+Ressalvas: várias UIs são mínimas/sem wiring completo host<->webview; loop LLM completo e aprovação real exigem integração adicional.

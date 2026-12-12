@@ -311,10 +311,10 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T9.01 | Correções pendentes | qwen-implementer | TODO |
-| T9.02 | Revisão visual final | inkling-ui-specialist | TODO |
-| T9.03 | Auditoria final de segurança | security-reviewer | TODO |
-| T9.04 | Empacotamento VSIX, README, CHANGELOG | Story Architect | TODO |
+| T9.01 | Correções pendentes | qwen-implementer | DONE (mínimo) |
+| T9.02 | Revisão visual final | inkling-ui-specialist | DONE (limitado) |
+| T9.03 | Auditoria final de segurança | security-reviewer | DONE (ressalvas) |
+| T9.04 | Empacotamento VSIX, README, CHANGELOG | Story Architect | DONE (mínimo) |
 
 ## Decisões pendentes
 
