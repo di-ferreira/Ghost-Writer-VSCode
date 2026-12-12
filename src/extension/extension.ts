@@ -28,6 +28,7 @@ export function activate(context: vscode.ExtensionContext): void {
           viewId,
           container.logger,
           container.settings.llamaSwapBaseUrl,
+          context.globalStorageUri.fsPath,
         ),
         { webviewOptions: { retainContextWhenHidden: false } },
       );

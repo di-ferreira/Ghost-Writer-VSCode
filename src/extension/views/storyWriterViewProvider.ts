@@ -6,14 +6,10 @@ import { redactSensitiveText } from '../../application/logging/redact';
 import { parseWebviewMessage } from '../../application/messages/webviewMessages';
 import type { HostMessage, ViewId } from '../../application/messages/webviewMessages';
 import { OpenAiCompatibleProvider } from '../../infrastructure/providers/openAiCompatibleProvider';
+import { FileSystemAgentRepository } from '../../infrastructure/agents/fileSystemAgentRepository';
+import { createLiteraryAgent, updateLiteraryAgent } from '../../domain/agents/literaryAgent';
 import { buildWebviewHtml, createNonce, extractAssetPaths } from './webviewHtml';
 
-/**
- * HTML de fallback exibido quando o build da Webview não está disponível.
- *
- * A CSP é estrita (`default-src 'none'`) e o texto não inclui detalhes
- * internos (stack trace, caminhos ou mensagem de erro do Node).
- */
 const FALLBACK_HTML = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -21,26 +17,24 @@ const FALLBACK_HTML = `<!doctype html>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';" />
 </head>
 <body>
-  <p>Não foi possível carregar a interface do Story Writer. Execute o build da Webview.</p>
+  <p>Nao foi possível carregar a interface do Story Writer. Execute o build da Webview.</p>
 </body>
 </html>
 `;
 
-/**
- * Provedor da Webview do Story Writer (T1.03b).
- *
- * Carrega o bundle React compilado por Vite (em `dist/webview/`) e monta um
- * HTML com CSP estrita e nonce por renderização. O `viewId` é o sufixo curto
- * da view (`writer`, `agents`, `models`, `context`), usado pelo React para
- * identificar qual seção renderizar em `data-view`.
- */
 export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
+  private readonly agentRepo: FileSystemAgentRepository;
+
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly viewId: ViewId,
     private readonly logger: Logger,
     private readonly baseUrl: string,
-  ) {}
+    globalStoragePath?: string,
+  ) {
+    const projectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    this.agentRepo = new FileSystemAgentRepository({ projectRoot, globalRoot: globalStoragePath ?? extensionUri.fsPath });
+  }
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
     try {
@@ -67,7 +61,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
       const message = result.value;
       if (message.type === 'ready' || message.type === 'requestState') {
         if (message.type === 'requestState' && message.view !== this.viewId) {
-          this.logger.warn('View solicitada não corresponde ao provider', {
+          this.logger.warn('View solicitada nao corresponde ao provider', {
             expected: this.viewId,
             received: message.view,
           });
@@ -80,18 +74,65 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
           schemaVersion: 1,
         };
         void webviewView.webview.postMessage(state);
+        if (this.viewId === 'agents') {
+          void this.sendAgents(webviewView);
+        }
       } else if (message.type === 'testConnection') {
         void this.testConnection(webviewView);
+      } else if (message.type === 'listAgents') {
+        void this.sendAgents(webviewView);
+      } else if (message.type === 'saveAgent') {
+        void this.saveAgent(webviewView, message.agent);
+      } else if (message.type === 'deleteAgent') {
+        void this.deleteAgent(webviewView, message.id, message.scope);
       }
     });
   }
 
-  /**
-   * Testa a conexão com o provedor llama-swap (OpenAI-compatible) usando a
-   * `baseUrl` das configurações. Envia o resultado via `connectionResult`,
-   * sem expor segredos: a mensagem de erro é a do erro e a lista de modelos
-   * contém apenas `id`, `displayName` e `contextLength`.
-   */
+  private async sendAgents(webviewView: vscode.WebviewView): Promise<void> {
+    try {
+      const project = await this.agentRepo.list('project').catch(() => []);
+      const global = await this.agentRepo.list('global').catch(() => []);
+      const agents = [...project, ...global].map((a) => ({
+        id: a.id, name: a.name, description: a.description, instructions: a.instructions, scope: a.scope, updatedAt: a.updatedAt,
+      }));
+      void webviewView.webview.postMessage({ type: 'agentsList', agents });
+    } catch (error) {
+      this.logger.error('Falha ao listar agentes', error);
+      void webviewView.webview.postMessage({ type: 'error', message: 'Falha ao listar agentes.' });
+    }
+  }
+
+  private async saveAgent(webviewView: vscode.WebviewView, payload: { id?: string; name: string; description?: string; instructions: string; scope: 'project' | 'global' }): Promise<void> {
+    try {
+      const now = new Date();
+      if (payload.id) {
+        const existing = await this.agentRepo.get(payload.scope, payload.id);
+        if (existing) {
+          await this.agentRepo.save(updateLiteraryAgent(existing, { name: payload.name, description: payload.description ?? '', instructions: payload.instructions }, now));
+        } else {
+          await this.agentRepo.save(createLiteraryAgent({ name: payload.name, description: payload.description ?? '', instructions: payload.instructions, scope: payload.scope, now }));
+        }
+      } else {
+        await this.agentRepo.save(createLiteraryAgent({ name: payload.name, description: payload.description ?? '', instructions: payload.instructions, scope: payload.scope, now }));
+      }
+      await this.sendAgents(webviewView);
+    } catch (error) {
+      this.logger.error('Falha ao salvar agente', error);
+      void webviewView.webview.postMessage({ type: 'error', message: 'Falha ao salvar agente.' });
+    }
+  }
+
+  private async deleteAgent(webviewView: vscode.WebviewView, id: string, scope: 'project' | 'global'): Promise<void> {
+    try {
+      await this.agentRepo.remove(scope, id);
+      await this.sendAgents(webviewView);
+    } catch (error) {
+      this.logger.error('Falha ao remover agente', error);
+      void webviewView.webview.postMessage({ type: 'error', message: 'Falha ao remover agente.' });
+    }
+  }
+
   private async testConnection(webviewView: vscode.WebviewView): Promise<void> {
     const provider = new OpenAiCompatibleProvider({
       id: 'llama-swap',
@@ -126,7 +167,7 @@ export class StoryWriterViewProvider implements vscode.WebviewViewProvider {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      this.logger.error('Falha ao testar conexão do provedor llama-swap', error);
+      this.logger.error('Falha ao testar conexao do provedor llama-swap', error);
       void webviewView.webview.postMessage({
         type: 'connectionResult',
         ok: false,

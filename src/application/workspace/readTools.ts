@@ -1,4 +1,4 @@
-﻿import { promises as fs } from 'node:fs';
+import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { WorkspaceGuard } from '../security/workspaceGuard';
 
@@ -37,6 +37,12 @@ export class WorkspaceReadTools {
       if (out.length >= limit) return;
       if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'dist' || entry.name === 'out') continue;
       const abs = path.join(current, entry.name);
+      // validate each entry stays inside workspace (defense in depth)
+      try {
+        await this.guard.resolvePath(path.relative(root, abs));
+      } catch {
+        continue;
+      }
       const rel = path.relative(root, abs).replace(/\\/g, '/');
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
@@ -54,6 +60,12 @@ export class WorkspaceReadTools {
     return { path: path.relative(root, result.path).replace(/\\/g, '/'), content: result.content, size: result.size };
   }
 
+
+  async getProjectContext(maxFiles = 30): Promise<{ root: string; files: string[]; hasWriterAi: boolean }> {
+    const files = (await this.listFiles('.', maxFiles)).map((e) => e.path);
+    const hasWriterAi = files.some((f) => f.startsWith('.writer-ai/'));
+    return { root: this.guard.getWorkspaceRoot(), files, hasWriterAi };
+  }
   async searchFiles(query: string, relativeDir = '.', limit = 50): Promise<SearchHit[]> {
     if (!query.trim()) return [];
     const files = await this.listFiles(relativeDir, 500);
@@ -61,7 +73,6 @@ export class WorkspaceReadTools {
     for (const entry of files) {
       if (entry.kind !== 'file') continue;
       if (hits.length >= limit) break;
-      // skip obvious binary-ish by extension? simple allowlist of text extensions
       if (!isProbablyTextFile(entry.path)) continue;
       let content: string;
       try {
@@ -85,5 +96,3 @@ export class WorkspaceReadTools {
 function isProbablyTextFile(filePath: string): boolean {
   return /\.(md|txt|json|jsonc|ts|tsx|js|mjs|cjs|css|html|xml|yml|yaml|toml|gitignore|vscodeignore)$/i.test(filePath) || !path.extname(filePath);
 }
-
-

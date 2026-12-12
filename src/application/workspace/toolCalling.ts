@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import type { ToolCall } from '../../domain/providers/types';
 
 export interface ToolExecutionResult {
@@ -69,4 +69,41 @@ export async function executeToolCalls(
     }
   }
   return results;
+}
+
+export interface ToolLoopMessage {
+  readonly role: 'assistant' | 'tool';
+  readonly content: string;
+  readonly toolCallId?: string;
+  readonly toolCalls?: readonly ToolCall[];
+}
+
+export interface ToolLoopResult {
+  readonly messages: readonly ToolLoopMessage[];
+  readonly steps: number;
+}
+
+export async function runToolLoop(params: {
+  readonly initialToolCalls: readonly ToolCall[];
+  readonly allowed: readonly ToolName[];
+  readonly exec: (name: ToolName, args: unknown) => Promise<unknown>;
+  readonly maxSteps?: number;
+  readonly nextToolCalls: (toolResults: readonly ToolExecutionResult[]) => Promise<readonly ToolCall[]>;
+}): Promise<ToolLoopResult> {
+  const maxSteps = params.maxSteps ?? 4;
+  const messages: ToolLoopMessage[] = [];
+  let toolCalls = params.initialToolCalls;
+  let steps = 0;
+  while (toolCalls.length > 0 && steps < maxSteps) {
+    steps++;
+    const results = await executeToolCalls(toolCalls, params.allowed, params.exec);
+    for (const r of results) {
+      messages.push({ role: 'tool', toolCallId: r.toolCallId, content: r.content });
+    }
+    toolCalls = await params.nextToolCalls(results);
+    if (toolCalls.length > 0) {
+      messages.push({ role: 'assistant', content: '', toolCalls });
+    }
+  }
+  return { messages, steps };
 }

@@ -1,13 +1,36 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 export const VIEW_IDS = ['writer', 'agents', 'models', 'context'] as const;
 export const viewIdSchema = z.enum(VIEW_IDS);
 export type ViewId = z.infer<typeof viewIdSchema>;
 
+export const agentScopeSchema = z.enum(['project', 'global']);
+
+export const agentPayloadSchema = z.object({
+  id: z.string().min(1).optional(),
+  name: z.string().min(1),
+  description: z.string().optional().default(''),
+  instructions: z.string().min(1),
+  scope: agentScopeSchema,
+});
+
+export const agentDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  instructions: z.string(),
+  scope: agentScopeSchema,
+  updatedAt: z.string(),
+});
+export type AgentDto = z.infer<typeof agentDtoSchema>;
+
 export const webviewMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ready') }),
   z.object({ type: z.literal('requestState'), view: viewIdSchema }),
   z.object({ type: z.literal('testConnection') }),
+  z.object({ type: z.literal('listAgents') }),
+  z.object({ type: z.literal('saveAgent'), agent: agentPayloadSchema }),
+  z.object({ type: z.literal('deleteAgent'), id: z.string().min(1), scope: agentScopeSchema }),
 ]);
 export type WebviewMessage = z.infer<typeof webviewMessageSchema>;
 
@@ -32,6 +55,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
     message: z.string(),
     models: z.array(connectionModelSchema),
   }),
+  z.object({ type: z.literal('agentsList'), agents: z.array(agentDtoSchema) }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 
