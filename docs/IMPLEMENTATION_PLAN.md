@@ -302,10 +302,10 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T8.01 | `Retriever` + índice textual incremental | ternary-implementer | TODO |
-| T8.02 | Chunking e recuperação por relevância | ternary-implementer | TODO |
-| T8.03 | Preparar interface de embeddings e vector store | ternary-implementer | TODO |
-| T8.04 | Testes de recuperação e permissões | qwen-implementer | TODO |
+| T8.01 | `Retriever` + índice textual incremental | ternary-implementer | DONE (mínimo) |
+| T8.02 | Chunking e recuperação por relevância | ternary-implementer | DONE (mínimo) |
+| T8.03 | Preparar interface de embeddings e vector store | ternary-implementer | DONE (interface) |
+| T8.04 | Testes de recuperação e permissões | qwen-implementer | DONE (mínimo) |
 
 ## Fase 9 — Estabilização
 
