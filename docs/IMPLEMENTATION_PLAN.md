@@ -284,7 +284,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T6.01 | Entidades: personagem, lugar, glossário, timeline, worldbuilding | ternary-implementer | TODO |
+| T6.01 | Entidades: personagem, lugar, glossário, timeline, worldbuilding | ternary-implementer | DONE |
 | T6.02 | Context Builder + orçamento de tokens | ternary-implementer | TODO |
 | T6.03 | UI de gestão do contexto | inkling-ui-specialist | TODO |
 | T6.04 | Testes de orçamento e seleção | qwen-implementer | TODO |
