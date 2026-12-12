@@ -293,7 +293,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 
 | ID | Tarefa | Agente | Estado |
 | --- | --- | --- | --- |
-| T7.01 | Biblioteca de prompts com variáveis | ternary-implementer | TODO |
+| T7.01 | Biblioteca de prompts com variáveis | ternary-implementer | DONE |
 | T7.02 | Histórico de sessões e retenção | ternary-implementer | TODO |
 | T7.03 | UI de prompts e histórico | inkling-ui-specialist | TODO |
 | T7.04 | Testes de persistência e busca | qwen-implementer | TODO |
