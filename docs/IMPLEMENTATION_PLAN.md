@@ -278,7 +278,7 @@ que só pode editar `src/webview/**` e `media/**`. O host da Webview (HTML com C
 | T5.04 | Loop de tool calling + validação de tool call | ternary-implementer | DONE (núcleo) |
 | T5.05 | UI de chat, referências e aprovação | inkling-ui-specialist | DONE (mínimo) |
 | T5.06 | Testes de segurança SEC-T01..T15 | qwen-implementer | DONE (mínimo) |
-| T5.07 | Auditoria de acesso a arquivos | security-reviewer | TODO |
+| T5.07 | Auditoria de acesso a arquivos | security-reviewer | DONE (com ressalvas) |
 
 ## Fase 6 — Contexto literário
 
